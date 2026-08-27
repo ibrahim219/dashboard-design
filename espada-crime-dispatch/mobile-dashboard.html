@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espada Crime Dispatch — Mobile Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --surface: #0f0f0f;
+      --surface-alt: #1f1f1f;
+      --text-primary: #f0f0f0;
+      --text-secondary: #a8a8a8;
+      --divider: #2a2a2a;
+      --blade: #4a9d6f;
+      --red: #d32f2f;
+      --amber: #f57c00;
+      --green: #2e7d32;
+      --blue: #1976d2;
+      --oxblood: #a32e3e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--surface);
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      margin: 40px auto;
+      border: 12px solid #000;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+
+    .phone-content {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      background: var(--ink);
+      padding: 6px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .status-bar-left, .status-bar-right {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .page-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .page-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .icon-btn:active {
+      background: var(--divider);
+    }
+
+    .page-body {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .incident-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .incident-card:active {
+      background: var(--ink);
+      border-color: var(--blade);
+    }
+
+    .incident-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .incident-ref {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .incident-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-pending {
+      background: rgba(245, 124, 0, 0.2);
+      color: var(--amber);
+    }
+
+    .status-assigned {
+      background: rgba(46, 125, 50, 0.2);
+      color: var(--green);
+    }
+
+    .status-active {
+      background: rgba(211, 47, 47, 0.2);
+      color: var(--red);
+    }
+
+    .incident-location {
+      font-size: 13px;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .incident-detail {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .incident-detail span {
+      color: var(--text-primary);
+    }
+
+    .incident-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+      margin-top: 8px;
+    }
+
+    .incident-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .incident-distance {
+      font-size: 12px;
+      color: var(--blade);
+      font-weight: 600;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--blade);
+      color: #fff;
+    }
+
+    .btn-primary:active {
+      opacity: 0.8;
+    }
+
+    .btn-secondary {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-secondary:active {
+      opacity: 0.8;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--divider);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:active {
+      background: var(--divider);
+    }
+
+    .bottom-nav {
+      display: flex;
+      border-top: 1px solid var(--divider);
+      background: var(--ink);
+      height: 56px;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .nav-item.active {
+      color: var(--blade);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      padding: 0 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, textarea {
+      width: 100%;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--divider);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+    }
+
+    .form-input:focus, .form-select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blade);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--divider);
+      border-radius: 16px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-primary);
+    }
+
+    .chip:active {
+      background: var(--blade);
+      color: #fff;
+      border-color: var(--blade);
+    }
+
+    .map-placeholder {
+      width: 100%;
+      height: 200px;
+      background: var(--surface-alt);
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--divider);
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .receipt-block {
+      background: var(--surface-alt);
+      border: 1px dashed var(--divider);
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .receipt-title {
+      font-weight: 600;
+      color: var(--blade);
+      margin-bottom: 6px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+    }
+
+    .receipt-row span:last-child {
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 768px) {
+      .phone-frame {
+        width: 100%;
+        height: auto;
+        border: none;
+        border-radius: 0;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- DASHBOARD PAGE -->
+<div class="phone-frame">
+  <div class="status-bar">
+    <div class="status-bar-left">9:41</div>
+    <div class="status-bar-right">📡 LTE 🔋</div>
+  </div>
+
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Incidents</div>
+        <div class="page-subtitle">Live queue</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn">🔔</button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Card 1: Active incident -->
+      <div class="incident-card" onclick="showDetail(0)">
+        <div class="incident-header">
+          <div class="incident-ref">INS-2026-08-27-0042</div>
+          <div class="incident-status status-active">ACTIVE</div>
+        </div>
+        <div class="incident-location">Lekki Phase 1 Security Post</div>
+        <div class="incident-detail">Type: <span>Unauthorized entry</span></div>
+        <div class="incident-detail">Category: <span>Security breach</span></div>
+        <div class="incident-footer">
+          <div class="incident-time">09:23</div>
+          <div class="incident-distance">0.8 km</div>
+        </div>
+      </div>
+
+      <!-- Card 2: Assigned incident -->
+      <div class="incident-card" onclick="showDetail(1)">
+        <div class="incident-header">
+          <div class="incident-ref">INS-2026-08-27-0041</div>
+          <div class="incident-status status-assigned">ASSIGNED</div>
+        </div>
+        <div class="incident-location">VI Security Gate 3</div>
+        <div class="incident-detail">Type: <span>Perimeter alarm</span></div>
+        <div class="incident-detail">Assigned to: <span>Team Delta</span></div>
+        <div class="incident-footer">
+          <div class="incident-time">08:47</div>
+          <div class="incident-distance">2.3 km</div>
+        </div>
+      </div>
+
+      <!-- Card 3: Pending incident -->
+      <div class="incident-card" onclick="showDetail(2)">
+        <div class="incident-header">
+          <div class="incident-ref">INS-2026-08-27-0040</div>
+          <div class="incident-status status-pending">PENDING</div>
+        </div>
+        <div class="incident-location">Ikoyi Estate Access Road</div>
+        <div class="incident-detail">Type: <span>Dumpster fire</span></div>
+        <div class="incident-detail">Proximity: <span>3 units within 2km</span></div>
+        <div class="incident-footer">
+          <div class="incident-time">08:15</div>
+          <div class="incident-distance">1.2 km</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="goToPage('dashboard')">
+        <div class="nav-icon">🏠</div>
+        <div>Home</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('map')">
+        <div class="nav-icon">🗺️</div>
+        <div>Map</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('form')">
+        <div class="nav-icon">📋</div>
+        <div>Report</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('history')">
+        <div class="nav-icon">📜</div>
+        <div>History</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('settings')">
+        <div class="nav-icon">⚙️</div>
+        <div>Settings</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" id="detailContent">
+    <button class="modal-close" onclick="closeDetail()">✕</button>
+    <!-- Filled via JS -->
+  </div>
+</div>
+
+<script>
+const incidents = [
+  {
+    ref: 'INS-2026-08-27-0042',
+    location: 'Lekki Phase 1 Security Post',
+    type: 'Unauthorized entry',
+    category: 'Security breach',
+    time: '09:23',
+    status: 'ACTIVE',
+    statusClass: 'status-active',
+    distance: '0.8 km',
+    units: ['Unit Alpha', 'Unit Bravo', 'Unit Charlie'],
+    details: 'Motion detected at main gate. All units in range.'
+  },
+  {
+    ref: 'INS-2026-08-27-0041',
+    location: 'VI Security Gate 3',
+    type: 'Perimeter alarm',
+    category: 'Alarm activation',
+    time: '08:47',
+    status: 'ASSIGNED',
+    statusClass: 'status-assigned',
+    distance: '2.3 km',
+    units: ['Team Delta'],
+    details: 'Assigned to Team Delta. ETA 6 minutes.'
+  },
+  {
+    ref: 'INS-2026-08-27-0040',
+    location: 'Ikoyi Estate Access Road',
+    type: 'Dumpster fire',
+    category: 'Fire alarm',
+    time: '08:15',
+    status: 'PENDING',
+    statusClass: 'status-pending',
+    distance: '1.2 km',
+    units: ['Unit Sierra', 'Unit Tango', 'Unit Uniform'],
+    details: 'Debris fire. 3 units within response distance.'
+  }
+];
+
+function showDetail(index) {
+  const incident = incidents[index];
+  const content = document.getElementById('detailContent');
+  content.innerHTML = `
+    <button class="modal-close" onclick="closeDetail()">✕</button>
+    <div style="margin-top: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+        <div>
+          <div class="page-title">${incident.location}</div>
+          <div class="page-subtitle" style="margin-top: 4px;">${incident.ref}</div>
+        </div>
+        <div class="incident-status ${incident.statusClass}">${incident.status}</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Incident Details</div>
+        <div style="background: var(--surface-alt); border-radius: 6px; padding: 12px;">
+          <div style="font-size: 13px; margin-bottom: 6px;">
+            <strong>Type:</strong> ${incident.type}
+          </div>
+          <div style="font-size: 13px; margin-bottom: 6px;">
+            <strong>Category:</strong> ${incident.category}
+          </div>
+          <div style="font-size: 13px; margin-bottom: 6px;">
+            <strong>Distance:</strong> ${incident.distance}
+          </div>
+          <div style="font-size: 13px; color: var(--text-secondary);">
+            ${incident.details}
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Assigned Units</div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          ${incident.units.map(u => `<div style="background: var(--surface-alt); padding: 8px; border-radius: 6px; font-size: 13px;">✓ ${u}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary">Dispatch</button>
+        <button class="btn btn-secondary">Urgent</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('active');
+}
+
+function closeDetail() {
+  document.getElementById('detailModal').classList.remove('active');
+}
+
+function goToPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  document.getElementById(`page-${page}`).classList.add('active');
+  event.target.closest('.nav-item').classList.add('active');
+}
+</script>
+
+<!-- MAP PAGE -->
+<div class="phone-frame" style="margin-top: 0;">
+  <div class="status-bar">
+    <div class="status-bar-left">9:42</div>
+    <div class="status-bar-right">📡 LTE 🔋</div>
+  </div>
+
+  <div class="page" id="page-map">
+    <div class="page-header">
+      <div class="page-title">Live Map</div>
+      <div class="header-actions">
+        <button class="icon-btn">🔍</button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="map-placeholder">🗺️ Live incident map</div>
+
+      <div class="section">
+        <div class="section-title">Active Units (3)</div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="background: var(--surface-alt); padding: 10px; border-radius: 6px; border-left: 3px solid var(--green);">
+            <div style="font-weight: 600; font-size: 13px;">Unit Alpha</div>
+            <div style="font-size: 11px; color: var(--text-secondary); font-family: 'IBM Plex Mono', monospace;">6.5245°N, 3.4321°E</div>
+          </div>
+          <div style="background: var(--surface-alt); padding: 10px; border-radius: 6px; border-left: 3px solid var(--red);">
+            <div style="font-weight: 600; font-size: 13px;">Unit Bravo (On scene)</div>
+            <div style="font-size: 11px; color: var(--text-secondary); font-family: 'IBM Plex Mono', monospace;">6.5267°N, 3.4445°E</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goToPage('dashboard')">
+        <div class="nav-icon">🏠</div>
+        <div>Home</div>
+      </button>
+      <button class="nav-item active" onclick="goToPage('map')">
+        <div class="nav-icon">🗺️</div>
+        <div>Map</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('form')">
+        <div class="nav-icon">📋</div>
+        <div>Report</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('history')">
+        <div class="nav-icon">📜</div>
+        <div>History</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('settings')">
+        <div class="nav-icon">⚙️</div>
+        <div>Settings</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- FORM PAGE -->
+<div class="phone-frame" style="margin-top: 0;">
+  <div class="status-bar">
+    <div class="status-bar-left">9:43</div>
+    <div class="status-bar-right">📡 LTE 🔋</div>
+  </div>
+
+  <div class="page" id="page-form">
+    <div class="page-header">
+      <div class="page-title">Report Resolution</div>
+    </div>
+
+    <div class="page-body">
+      <div class="section">
+        <div class="form-group">
+          <label class="form-label">Incident Reference</label>
+          <input class="form-input" type="text" value="INS-2026-08-27-0042" readonly>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Resolution</div>
+        <div class="form-group">
+          <label class="form-label">Outcome</label>
+          <div class="chip-group">
+            <div class="chip">Resolved</div>
+            <div class="chip">False alarm</div>
+            <div class="chip">Escalated</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Evidence</div>
+        <div class="form-group">
+          <label class="form-label">Photo Evidence</label>
+          <button class="btn btn-outline" style="margin-top: 6px;">📸 Capture photo</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="form-group">
+          <label class="form-label">Notes (optional)</label>
+          <textarea placeholder="Add voice or text notes..."></textarea>
+        </div>
+      </div>
+
+      <div class="receipt-block">
+        <div class="receipt-title">SEALED DATA (non-editable)</div>
+        <div class="receipt-row">
+          <span>Time:</span>
+          <span>09:43:22</span>
+        </div>
+        <div class="receipt-row">
+          <span>Position:</span>
+          <span>6.5267°N, 3.4445°E</span>
+        </div>
+        <div class="receipt-row">
+          <span>Accuracy:</span>
+          <span>±4.2m</span>
+        </div>
+      </div>
+
+      <div class="action-buttons" style="margin-top: 16px; margin-bottom: 80px;">
+        <button class="btn btn-primary">Submit Report</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goToPage('dashboard')">
+        <div class="nav-icon">🏠</div>
+        <div>Home</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('map')">
+        <div class="nav-icon">🗺️</div>
+        <div>Map</div>
+      </button>
+      <button class="nav-item active" onclick="goToPage('form')">
+        <div class="nav-icon">📋</div>
+        <div>Report</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('history')">
+        <div class="nav-icon">📜</div>
+        <div>History</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('settings')">
+        <div class="nav-icon">⚙️</div>
+        <div>Settings</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="phone-frame" style="margin-top: 0;">
+  <div class="status-bar">
+    <div class="status-bar-left">9:44</div>
+    <div class="status-bar-right">📡 LTE 🔋</div>
+  </div>
+
+  <div class="page" id="page-history">
+    <div class="page-header">
+      <div class="page-title">History</div>
+    </div>
+
+    <div class="page-body">
+      <div class="section">
+        <div class="section-title">Today</div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="background: var(--surface-alt); padding: 10px; border-radius: 6px;">
+            <div style="font-weight: 600; font-size: 13px;">08:15 — Dumpster fire (Resolved)</div>
+            <div style="font-size: 11px; color: var(--text-secondary);">Ikoyi Estate Access Road</div>
+          </div>
+          <div style="background: var(--surface-alt); padding: 10px; border-radius: 6px;">
+            <div style="font-weight: 600; font-size: 13px;">07:42 — Unauthorized entry (False alarm)</div>
+            <div style="font-size: 11px; color: var(--text-secondary);">VI Security Gate 3</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">This Week</div>
+        <div style="background: var(--surface-alt); padding: 12px; border-radius: 6px; text-align: center; color: var(--text-secondary); font-size: 12px;">
+          18 incidents resolved · 2 escalated
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goToPage('dashboard')">
+        <div class="nav-icon">🏠</div>
+        <div>Home</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('map')">
+        <div class="nav-icon">🗺️</div>
+        <div>Map</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('form')">
+        <div class="nav-icon">📋</div>
+        <div>Report</div>
+      </button>
+      <button class="nav-item active" onclick="goToPage('history')">
+        <div class="nav-icon">📜</div>
+        <div>History</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('settings')">
+        <div class="nav-icon">⚙️</div>
+        <div>Settings</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="phone-frame" style="margin-top: 0; margin-bottom: 60px;">
+  <div class="status-bar">
+    <div class="status-bar-left">9:45</div>
+    <div class="status-bar-right">📡 LTE 🔋</div>
+  </div>
+
+  <div class="page" id="page-settings">
+    <div class="page-header">
+      <div class="page-title">Settings</div>
+    </div>
+
+    <div class="page-body">
+      <div class="section">
+        <div class="section-title">Account</div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="background: var(--surface-alt); padding: 12px; border-radius: 6px;">
+            <div style="font-size: 13px; font-weight: 600;">Officer ID: OF-4287</div>
+            <div style="font-size: 11px; color: var(--text-secondary);">Field guard · Lekki patrol</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">App</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid var(--divider);">
+            <span>Push notifications</span>
+            <span>🔔 On</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid var(--divider);">
+            <span>GPS tracking</span>
+            <span>📍 On</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px;">
+            <span>App version</span>
+            <span style="color: var(--text-secondary);">1.4.2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-buttons" style="margin-top: 16px; margin-bottom: 80px;">
+        <button class="btn btn-outline">Sign out</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goToPage('dashboard')">
+        <div class="nav-icon">🏠</div>
+        <div>Home</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('map')">
+        <div class="nav-icon">🗺️</div>
+        <div>Map</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('form')">
+        <div class="nav-icon">📋</div>
+        <div>Report</div>
+      </button>
+      <button class="nav-item" onclick="goToPage('history')">
+        <div class="nav-icon">📜</div>
+        <div>History</div>
+      </button>
+      <button class="nav-item active" onclick="goToPage('settings')">
+        <div class="nav-icon">⚙️</div>
+        <div>Settings</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
