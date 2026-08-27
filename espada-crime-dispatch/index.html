@@ -847,6 +847,45 @@ tr:last-child td{ border-bottom: 0; }
 
 /* ── footer ─────────────────────────────────────────────────────────────── */
 
+/* ── data flow figures ─────────────────────────────────────────────────── */
+
+.fig{ margin: 0 0 30px; }
+.fig-scroll{
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  padding: 26px 24px 20px;
+}
+.fig svg{
+  display: block; width: 100%; min-width: 840px; height: auto;
+  color: var(--bone-2);
+}
+.fig svg text{ font-family: var(--body); fill: currentColor; }
+.fig svg text.n{ font-family: var(--mono); fill: var(--bone-3); }
+.fig svg text.f{ font-family: var(--body); fill: var(--bone-3); }
+.fig svg .proc{ fill: var(--surface-3); stroke: currentColor; stroke-width: 1.2; }
+.fig svg .ent{ fill: none; stroke: currentColor; stroke-width: 1.2; }
+.fig svg .store{ fill: none; stroke: currentColor; stroke-width: 1.2; }
+.fig svg .flow{ fill: none; stroke: currentColor; stroke-width: 1.2; }
+.fig svg .seal{ stroke: var(--blade-lt); }
+.fig svg text.seal{ fill: var(--blade-lt); }
+
+.fig figcaption{
+  margin-top: 14px; font-size: 13.5px; line-height: 1.55;
+  color: var(--bone-3); max-width: 74ch;
+}
+.fig figcaption b{ color: var(--bone-2); font-weight: 600; }
+
+.dfd-key{ display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; }
+.dfd-key span{
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bone-3);
+}
+.dfd-key i{ width: 24px; border-top: 2px solid var(--bone-3); }
+.dfd-key i.seal{ border-color: var(--blade-lt); }
+
 .pg-foot{
   margin-top: 88px; padding-top: 26px; border-top: 1px solid var(--line-2);
   display: flex; flex-wrap: wrap; gap: 18px; align-items: baseline;
@@ -1695,6 +1734,258 @@ tr:last-child td{ border-bottom: 0; }
         <div class="as"><b>Replaces</b><em>End-of-shift transport and overnight re-typing into a spreadsheet.</em></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ DATA FLOW ══════════════════════════════ -->
+<section class="sec" id="dataflow">
+  <div class="sec-head">
+    <div class="sec-num">06</div>
+    <h2>Data flow modelling — context and level 1</h2>
+  </div>
+  <div class="sec-rule"></div>
+  <p class="sec-intro">
+    The screens show what an operator sees; these show what moves. The context diagram fixes
+    the system boundary — who sits outside it and what crosses. The level 1 breaks that single
+    process into the five that matter and names the four stores they read and write.
+    <strong>Two flows are drawn in red: the writes that can never be edited afterwards.</strong>
+    That is the whole integrity argument, and it is the one thing the paper process cannot offer.
+  </p>
+
+  <figure class="fig">
+    <div class="fig-scroll">
+      <svg viewBox="0 0 960 440" role="img"
+           aria-label="Context diagram: five external entities — client site, patrol unit, control room operator, field guard, and management and audit — exchange data with a single Espada Crime Dispatch process.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <!-- external entities -->
+        <rect class="ent" x="40"  y="40"  width="170" height="54" rx="2"/>
+        <text x="125" y="62"  text-anchor="middle" font-size="12.5" font-weight="600">Client site</text>
+        <text class="f" x="125" y="80" text-anchor="middle" font-size="11">panic · IoT · CCTV</text>
+
+        <rect class="ent" x="40"  y="346" width="170" height="54" rx="2"/>
+        <text x="125" y="368" text-anchor="middle" font-size="12.5" font-weight="600">Patrol unit</text>
+        <text class="f" x="125" y="386" text-anchor="middle" font-size="11">vehicle · bike</text>
+
+        <rect class="ent" x="750" y="40"  width="170" height="54" rx="2"/>
+        <text x="835" y="62"  text-anchor="middle" font-size="12.5" font-weight="600">Control room</text>
+        <text class="f" x="835" y="80" text-anchor="middle" font-size="11">operator / dispatcher</text>
+
+        <rect class="ent" x="750" y="346" width="170" height="54" rx="2"/>
+        <text x="835" y="368" text-anchor="middle" font-size="12.5" font-weight="600">Field guard</text>
+        <text class="f" x="835" y="386" text-anchor="middle" font-size="11">on scene</text>
+
+        <rect class="ent" x="750" y="193" width="170" height="54" rx="2"/>
+        <text x="835" y="215" text-anchor="middle" font-size="12.5" font-weight="600">Management</text>
+        <text class="f" x="835" y="233" text-anchor="middle" font-size="11">audit · insurance</text>
+
+        <!-- central process -->
+        <rect class="proc" x="380" y="180" width="200" height="80" rx="8"/>
+        <text class="n" x="396" y="201" font-size="10">0</text>
+        <text x="480" y="216" text-anchor="middle" font-size="13.5" font-weight="600">Espada</text>
+        <text x="480" y="234" text-anchor="middle" font-size="13.5" font-weight="600">Crime Dispatch</text>
+
+        <!-- flows -->
+        <polyline class="flow" points="210,67 430,67 430,180" marker-end="url(#ar)"/>
+        <text class="f" x="320" y="58" text-anchor="middle" font-size="11">alarm signal + site ID</text>
+
+        <polyline class="flow" points="750,67 530,67 530,180"
+                  marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <text class="f" x="640" y="49" text-anchor="middle" font-size="11">ranked queue · unit matches</text>
+        <text class="f" x="640" y="62" text-anchor="middle" font-size="11">dispatch decision + MFA</text>
+
+        <polyline class="flow" points="210,373 430,373 430,260"
+                  marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <text class="f" x="320" y="391" text-anchor="middle" font-size="11">dispatch order · GPS + status</text>
+
+        <polyline class="flow" points="750,373 530,373 530,260"
+                  marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <text class="f" x="640" y="391" text-anchor="middle" font-size="11">assignment · sealed resolution</text>
+
+        <line class="flow" x1="580" y1="220" x2="746" y2="220" marker-end="url(#ar)"/>
+        <text class="f" x="663" y="212" text-anchor="middle" font-size="11">sealed logs · SLA reports</text>
+      </svg>
+    </div>
+    <figcaption>
+      <b>Figure 1 — Context diagram (level 0).</b> Everything Halogen currently coordinates by
+      radio, phone and paper crosses one boundary instead. Note that the field guard returns a
+      <em>sealed</em> resolution: the report leaves the phone with its GPS and timestamps already
+      fixed, so nothing between the scene and the archive can alter them.
+    </figcaption>
+  </figure>
+
+  <figure class="fig">
+    <div class="fig-scroll">
+      <svg viewBox="0 0 1120 520" role="img"
+           aria-label="Level 1 data flow diagram: five processes — capture alert, triage and prioritise, match nearest units, dispatch and notify, capture and seal resolution — connected to four data stores and four external entities.">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <!-- external entities, top -->
+        <rect class="ent" x="20"  y="30" width="150" height="44" rx="2"/>
+        <text x="95"  y="57" text-anchor="middle" font-size="12">Client site</text>
+
+        <rect class="ent" x="580" y="30" width="150" height="44" rx="2"/>
+        <text x="655" y="57" text-anchor="middle" font-size="12">Operator</text>
+
+        <rect class="ent" x="930" y="30" width="150" height="44" rx="2"/>
+        <text x="1005" y="57" text-anchor="middle" font-size="12">Field guard</text>
+
+        <!-- external entity, bottom -->
+        <rect class="ent" x="660" y="440" width="150" height="44" rx="2"/>
+        <text x="735" y="467" text-anchor="middle" font-size="12">Patrol unit</text>
+
+        <!-- processes -->
+        <rect class="proc" x="20"  y="150" width="160" height="56" rx="8"/>
+        <text class="n" x="32" y="167" font-size="10">1.0</text>
+        <text x="100" y="185" text-anchor="middle" font-size="12.5" font-weight="600">Capture alert</text>
+
+        <rect class="proc" x="240" y="150" width="160" height="56" rx="8"/>
+        <text class="n" x="252" y="167" font-size="10">2.0</text>
+        <text x="320" y="185" text-anchor="middle" font-size="12.5" font-weight="600">Triage &amp; rank</text>
+
+        <rect class="proc" x="460" y="150" width="160" height="56" rx="8"/>
+        <text class="n" x="472" y="167" font-size="10">3.0</text>
+        <text x="540" y="185" text-anchor="middle" font-size="12.5" font-weight="600">Match units</text>
+
+        <rect class="proc" x="680" y="150" width="160" height="56" rx="8"/>
+        <text class="n" x="692" y="167" font-size="10">4.0</text>
+        <text x="760" y="185" text-anchor="middle" font-size="12.5" font-weight="600">Dispatch</text>
+
+        <rect class="proc" x="900" y="150" width="160" height="56" rx="8"/>
+        <text class="n" x="912" y="167" font-size="10">5.0</text>
+        <text x="980" y="180" text-anchor="middle" font-size="12.5" font-weight="600">Capture &amp;</text>
+        <text x="980" y="196" text-anchor="middle" font-size="12.5" font-weight="600">seal report</text>
+
+        <!-- data stores (open-ended, Gane-Sarson) -->
+        <path class="store" d="M170 310 H20 V354 H170"/>
+        <line class="store" x1="50" y1="310" x2="50" y2="354"/>
+        <text class="n" x="35" y="337" text-anchor="middle" font-size="10">D1</text>
+        <text x="60" y="337" font-size="11.5">Incidents</text>
+
+        <path class="store" d="M370 310 H220 V354 H370"/>
+        <line class="store" x1="250" y1="310" x2="250" y2="354"/>
+        <text class="n" x="235" y="337" text-anchor="middle" font-size="10">D3</text>
+        <text x="260" y="337" font-size="11.5">Client sites</text>
+
+        <path class="store" d="M610 310 H460 V354 H610"/>
+        <line class="store" x1="490" y1="310" x2="490" y2="354"/>
+        <text class="n" x="475" y="337" text-anchor="middle" font-size="10">D2</text>
+        <text x="500" y="337" font-size="11.5">Patrol units</text>
+
+        <path class="store" d="M1050 310 H900 V354 H1050"/>
+        <line class="store" x1="930" y1="310" x2="930" y2="354"/>
+        <text class="n" x="915" y="337" text-anchor="middle" font-size="10">D4</text>
+        <text x="940" y="337" font-size="11.5">Audit log</text>
+
+        <!-- flows: intake chain -->
+        <line class="flow" x1="95" y1="74" x2="95" y2="146" marker-end="url(#ar2)"/>
+        <text class="f" x="104" y="115" font-size="11">alarm</text>
+
+        <line class="flow" x1="180" y1="178" x2="236" y2="178" marker-end="url(#ar2)"/>
+        <text class="f" x="208" y="169" text-anchor="middle" font-size="11">incident</text>
+
+        <line class="flow" x1="400" y1="178" x2="456" y2="178" marker-end="url(#ar2)"/>
+        <text class="f" x="428" y="169" text-anchor="middle" font-size="11">coords</text>
+
+        <line class="flow" x1="840" y1="178" x2="896" y2="178" marker-end="url(#ar2)"/>
+        <text class="f" x="868" y="169" text-anchor="middle" font-size="11">arrival</text>
+
+        <!-- store reads and writes -->
+        <line class="flow" x1="60" y1="206" x2="60" y2="306" marker-end="url(#ar2)"/>
+        <text class="f" x="70" y="262" font-size="11">new record</text>
+
+        <line class="flow" x1="300" y1="306" x2="300" y2="210" marker-end="url(#ar2)"/>
+        <text class="f" x="310" y="262" font-size="11">SLA · profile</text>
+
+        <line class="flow" x1="530" y1="306" x2="530" y2="210" marker-end="url(#ar2)"/>
+        <text class="f" x="540" y="262" font-size="11">positions · status</text>
+
+        <!-- operator loop -->
+        <line class="flow" x1="600" y1="150" x2="628" y2="78" marker-end="url(#ar2)"/>
+        <text class="f" x="592" y="112" text-anchor="end" font-size="11">top 3 matches</text>
+
+        <line class="flow" x1="700" y1="78" x2="734" y2="146" marker-end="url(#ar2)"/>
+        <text class="f" x="742" y="112" font-size="11">decision + MFA</text>
+
+        <!-- dispatch out -->
+        <line class="flow" x1="735" y1="206" x2="735" y2="436" marker-end="url(#ar2)"/>
+        <text class="f" x="745" y="400" font-size="11">dispatch order</text>
+
+        <!-- field guard in -->
+        <line class="flow" x1="1005" y1="74" x2="1000" y2="146" marker-end="url(#ar2)"/>
+        <text class="f" x="1014" y="115" font-size="11">resolution</text>
+
+        <!-- immutable writes -->
+        <line class="flow seal" x1="845" y1="196" x2="922" y2="306" marker-end="url(#ar2)"/>
+        <text class="f seal" x="836" y="262" text-anchor="end" font-size="11">dispatch event</text>
+
+        <line class="flow seal" x1="990" y1="206" x2="990" y2="306" marker-end="url(#ar2)"/>
+        <text class="f seal" x="1000" y="262" font-size="11">sealed record</text>
+      </svg>
+    </div>
+    <div class="dfd-key">
+      <span><i></i>Data flow</span>
+      <span><i class="seal"></i>Write-once · cannot be edited</span>
+    </div>
+    <figcaption>
+      <b>Figure 2 — Level 1 data flow diagram.</b> Process 3.0 is the proximity engine: it reads
+      live positions from <b>D2</b> and returns three candidates rather than choosing one, so the
+      dispatch decision stays with the operator. Processes 4.0 and 5.0 both write to <b>D4</b>
+      on paths that support insert only — a correction becomes a new linked record, never an
+      edit to the original.
+    </figcaption>
+  </figure>
+
+  <h3 style="font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em;margin:38px 0 8px">
+    Data stores
+  </h3>
+  <p class="sec-intro" style="margin-bottom:20px">
+    What each store holds, for the entity–relationship work. Handing this over as the interface
+    side of the same model — the fields below are the ones the screens actually read and write.
+  </p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Store</th><th>Holds</th><th>Key fields the screens use</th><th>Written by</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>D1 Incidents</td>
+          <td>One row per raised alarm</td>
+          <td class="mono">incident_id · code · type · coords · raised_at · status · assigned_unit</td>
+          <td class="mono">1.0, 2.0, 5.0</td>
+        </tr>
+        <tr>
+          <td>D2 Patrol units</td>
+          <td>Live fleet position and availability</td>
+          <td class="mono">call_sign · type · lat · lon · status · crew · qualifications</td>
+          <td class="mono">4.0 · unit telemetry</td>
+        </tr>
+        <tr>
+          <td>D3 Client sites</td>
+          <td>Contracted premises and access notes</td>
+          <td class="mono">site_id · address · contact · sla_minutes · access_notes · risk_history</td>
+          <td class="mono">back office</td>
+        </tr>
+        <tr>
+          <td>D4 Audit log</td>
+          <td>Append-only record of every state change</td>
+          <td class="mono">event_id · incident_id · actor · action · gps · timestamp · hash</td>
+          <td class="mono">4.0, 5.0 — insert only</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
