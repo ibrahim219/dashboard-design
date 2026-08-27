@@ -1,0 +1,1678 @@
+<title>Espada Crime Dispatch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* ==========================================================================
+   ESPADA CRIME DISPATCH — Interface Design Dossier
+   INS 204 · Software Designer deliverable
+
+   Single-theme by intent: a fusion centre runs its screens dark (glare,
+   night shifts, 24/7 rota). Every colour is painted explicitly so the page
+   holds on any host ground.
+   ========================================================================== */
+
+:root{
+  /* ground + surfaces — cool blue-black, hue-biased away from neutral grey */
+  --ink:        #0A0D12;
+  --surface:    #11151D;
+  --surface-2:  #171C26;
+  --surface-3:  #1F2632;
+  --line:       #232B38;
+  --line-2:     #2E3846;
+
+  /* text — warm bone against the cool ground */
+  --bone:       #E9E5DC;
+  --bone-2:     #A8B0BE;
+  --bone-3:     #78828F;
+
+  /* brand — the blade. Oxblood, deliberately desaturated so it never
+     competes with operational signal colour. */
+  --blade:      #A32E3E;
+  --blade-lt:   #C9505F;
+  --blade-deep: #4A1520;
+
+  /* operational semantics — the only saturated colour in the system */
+  --red:        #FF4A5A;
+  --red-bg:     #2A1219;
+  --amber:      #F2A33C;
+  --amber-bg:   #2A1F11;
+  --green:      #3ECF8E;
+  --green-bg:   #0F241C;
+  --blue:       #4C9BF5;
+  --blue-bg:    #101E2E;
+
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body:    "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:    "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --r-sm: 3px;
+  --r:    5px;
+  --r-lg: 9px;
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+
+body{
+  margin: 0;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* faint grain so the large dark field doesn't read as flat */
+body::before{
+  content:"";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(900px 500px at 12% -5%, rgba(163,46,62,.16), transparent 70%),
+    radial-gradient(700px 400px at 92% 8%, rgba(76,155,245,.07), transparent 70%);
+}
+
+a{ color: var(--blade-lt); }
+:focus-visible{ outline: 2px solid var(--blade-lt); outline-offset: 2px; border-radius: 2px; }
+
+/* ── page shell ─────────────────────────────────────────────────────────── */
+
+/* Wide enough that the 1280 px console fits without cropping; every block of
+   running text is capped to a readable measure individually. */
+.pg{
+  position: relative; z-index: 1;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 32px 96px;
+}
+
+.eyebrow{
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--bone-3);
+}
+
+/* ── masthead ───────────────────────────────────────────────────────────── */
+
+.pg-head{ padding: 72px 0 40px; }
+
+.wordmark{ display: flex; align-items: center; gap: 14px; margin-bottom: 34px; }
+.wordmark .blade{
+  width: 3px; height: 34px;
+  background: linear-gradient(180deg, var(--blade-lt), var(--blade-deep));
+}
+.wordmark b{
+  font-family: var(--display);
+  font-weight: 800; font-size: 21px;
+  letter-spacing: .01em; text-transform: uppercase;
+}
+.wordmark span{
+  font-family: var(--mono); font-size: 10.5px;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--bone-3); padding-left: 12px; border-left: 1px solid var(--line-2);
+}
+
+.pg-head h1{
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(38px, 6vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  max-width: 17ch;
+  margin: 0 0 22px;
+}
+.pg-head h1 em{ font-style: normal; color: var(--blade-lt); }
+
+.pg-lede{
+  max-width: 62ch;
+  font-size: 17px;
+  color: var(--bone-2);
+  margin: 0 0 34px;
+}
+
+.meta-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.meta-grid div{ background: var(--surface); padding: 14px 16px; }
+.meta-grid dt{
+  font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--bone-3); margin: 0 0 5px;
+}
+.meta-grid dd{ margin: 0; font-size: 13.5px; font-weight: 500; }
+
+/* ── sections ───────────────────────────────────────────────────────────── */
+
+.sec{ padding-top: 84px; }
+.sec-head{ display: flex; gap: 20px; align-items: baseline; margin-bottom: 8px; }
+.sec-num{
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  color: var(--blade-lt); letter-spacing: .1em;
+  padding-top: 6px; flex: none;
+}
+.sec-head h2{
+  font-family: var(--display);
+  font-weight: 700; font-size: clamp(24px, 3.4vw, 34px);
+  letter-spacing: -.018em; line-height: 1.12;
+  margin: 0; text-wrap: balance; max-width: 24ch;
+}
+.sec-rule{ height: 1px; background: var(--line-2); margin: 20px 0 24px; }
+.sec-rule::before{ content:""; display:block; width: 68px; height: 1px; background: var(--blade); }
+
+.sec-intro{ max-width: 66ch; color: var(--bone-2); margin: 0 0 30px; }
+.sec-intro strong{ color: var(--bone); font-weight: 600; }
+
+/* ── design-system strip ────────────────────────────────────────────────── */
+
+.sys{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1px; background: var(--line);
+  border: 1px solid var(--line);
+}
+.sys-card{ background: var(--surface); padding: 22px 24px 26px; }
+.sys-card h3{
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--bone-3);
+  margin: 0 0 18px; font-weight: 500;
+}
+
+.swatches{ display: flex; flex-direction: column; gap: 9px; }
+.sw{ display: flex; align-items: center; gap: 12px; }
+.sw i{ width: 30px; height: 30px; border-radius: var(--r-sm); flex: none; border: 1px solid rgba(255,255,255,.07); }
+.sw b{ font-size: 13px; font-weight: 500; display: block; }
+.sw small{ font-family: var(--mono); font-size: 10.5px; color: var(--bone-3); display: block; }
+
+.type-spec > div + div{ margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.type-spec p{ margin: 0 0 3px; }
+.tsp-1{ font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
+.tsp-2{ font-family: var(--body); font-size: 15px; }
+.tsp-3{ font-family: var(--mono); font-size: 14px; }
+.type-spec small{ font-family: var(--mono); font-size: 10.5px; color: var(--bone-3); letter-spacing: .04em; }
+
+/* ── mockup frame ───────────────────────────────────────────────────────── */
+
+.frame-wrap{ margin: 0 0 26px; }
+.frame-scroll{
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 26px 60px rgba(0,0,0,.5);
+}
+.frame-bar{
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.frame-bar i{ width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.frame-bar span{
+  font-family: var(--mono); font-size: 10.5px; color: var(--bone-3);
+  margin-left: 10px; letter-spacing: .04em;
+}
+/* Centres a fixed-width mockup but keeps it reachable when it overflows —
+   `safe` falls back to flex-start rather than clipping the left edge. */
+.frame-center{ display: flex; justify-content: safe center; }
+.frame-center.pad-lg{ padding: 30px; }
+.frame-center.pad-md{ padding: 26px; }
+
+.scroll-note{
+  font-family: var(--mono); font-size: 10.5px; color: var(--bone-3);
+  letter-spacing: .1em; text-transform: uppercase; margin-top: 10px;
+}
+
+/* callout legend */
+.notes{
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  gap: 1px; background: var(--line); border: 1px solid var(--line);
+}
+.note{ background: var(--surface); padding: 16px 18px 18px; display: flex; gap: 12px; }
+.note b{
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  width: 20px; height: 20px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--blade); color: #fff;
+}
+.note p{ margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--bone-2); }
+.note p strong{ color: var(--bone); font-weight: 600; display: block; margin-bottom: 2px; }
+
+/* ==========================================================================
+   MOCKUP INTERNALS — scoped under .mk so nothing here touches page chrome
+   ========================================================================== */
+
+.mk{
+  width: 1280px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--bone);
+  background: var(--ink);
+}
+.mk *{ box-sizing: border-box; }
+.mk .lbl{
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  letter-spacing: .15em; text-transform: uppercase; color: var(--bone-3);
+}
+.mk .num{ font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* callout badge used inside the mockups */
+.cal{
+  display: inline-grid; place-items: center;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--blade); color: #fff;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  vertical-align: middle; margin-left: 6px; flex: none;
+}
+
+/* status pills */
+.pill{
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 2px; white-space: nowrap;
+}
+.pill.red{   background: var(--red-bg);   color: var(--red);   box-shadow: inset 0 0 0 1px rgba(255,74,90,.3); }
+.pill.amber{ background: var(--amber-bg); color: var(--amber); box-shadow: inset 0 0 0 1px rgba(242,163,60,.3); }
+.pill.green{ background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1px rgba(62,207,142,.3); }
+.pill.blue{  background: var(--blue-bg);  color: var(--blue);  box-shadow: inset 0 0 0 1px rgba(76,155,245,.3); }
+.pill.grey{  background: var(--surface-3); color: var(--bone-3); }
+.dot{ width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
+
+/* ── dashboard chrome ───────────────────────────────────────────────────── */
+
+.topbar{
+  height: 46px; display: flex; align-items: center; gap: 16px;
+  padding: 0 14px; border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.topbar .mark{ display: flex; align-items: center; gap: 9px; }
+.topbar .mark i{ width: 2px; height: 17px; background: var(--blade-lt); }
+.topbar .mark b{
+  font-family: var(--display); font-weight: 800; font-size: 14px;
+  letter-spacing: .02em; text-transform: uppercase;
+}
+.topbar .hub{
+  font-family: var(--mono); font-size: 9px; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--bone-3);
+  padding-left: 12px; border-left: 1px solid var(--line-2);
+}
+.search{
+  flex: 1; max-width: 380px; height: 27px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r);
+  background: var(--ink); color: var(--bone-3); font-size: 11.5px;
+}
+.feeds{ display: flex; gap: 6px; margin-left: auto; }
+.clock{
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  font-variant-numeric: tabular-nums; letter-spacing: .04em;
+}
+.clock s{ text-decoration: none; color: var(--bone-3); font-size: 9px; }
+.optag{
+  display: flex; align-items: center; gap: 8px;
+  padding-left: 14px; border-left: 1px solid var(--line-2);
+}
+.optag .av{
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(150deg, var(--blade), var(--blade-deep));
+  display: grid; place-items: center;
+  font-family: var(--display); font-size: 10px; font-weight: 700; color: #fff;
+}
+.optag b{ display: block; font-size: 11.5px; font-weight: 600; line-height: 1.25; }
+
+.shell{
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  height: 862px;
+  gap: 0;
+}
+
+.col-b{ grid-column: 1; grid-row: 1; background: var(--ink); display: flex; flex-direction: column; }
+.col-c{
+  grid-column: 2; grid-row: 1;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.ph{
+  height: 34px; flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 0 12px; border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.ph h4{
+  font-family: var(--display); font-weight: 700; font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; margin: 0;
+  display: flex; align-items: center;
+}
+.ph .sp{ flex: 1; }
+
+.chips{ display: flex; gap: 4px; }
+.chip{
+  font-family: var(--mono); font-size: 9px; letter-spacing: .08em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 2px;
+  color: var(--bone-3); border: 1px solid var(--line-2);
+}
+.chip.on{ background: var(--bone); color: var(--ink); border-color: var(--bone); font-weight: 600; }
+
+/* ── incident queue ─────────────────────────────────────────────────────── */
+
+.queue{ overflow: hidden; position: relative; flex: 1; }
+.queue::after{
+  content:""; position: absolute; left:0; right:0; bottom:0; height: 46px;
+  background: linear-gradient(180deg, transparent, var(--surface));
+  pointer-events: none;
+}
+.inc{
+  display: block; padding: 11px 12px 11px 15px;
+  border-bottom: 1px solid var(--line); position: relative;
+}
+.inc::before{ content:""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.inc.red::before{   background: var(--red); }
+.inc.amber::before{ background: var(--amber); }
+.inc.green::before{ background: var(--green); }
+.inc.on{ background: var(--surface-3); }
+.inc.on::after{
+  content:""; position: absolute; right: -1px; top: 0; bottom: 0; width: 1px; background: var(--surface-3);
+}
+.inc-top{ display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.inc-top .t{ font-size: 12.5px; font-weight: 600; }
+.inc-top .el{ margin-left: auto; font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--bone-2); }
+.inc .site{ font-size: 11.5px; color: var(--bone-2); }
+.inc .addr{ font-size: 10.5px; color: var(--bone-3); margin-bottom: 7px; }
+.inc-bot{ display: flex; align-items: center; gap: 6px; }
+.src{
+  font-family: var(--mono); font-size: 9px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--bone-3);
+  padding: 1px 5px; border: 1px solid var(--line-2); border-radius: 2px;
+}
+
+/* ── map ────────────────────────────────────────────────────────────────── */
+
+.map{
+  flex: 1; position: relative; overflow: hidden;
+  background:
+    linear-gradient(0deg, rgba(255,255,255,.017) 1px, transparent 1px) 0 0/100% 34px,
+    linear-gradient(90deg, rgba(255,255,255,.017) 1px, transparent 1px) 0 0/34px 100%,
+    radial-gradient(120% 90% at 44% 46%, #141A24 0%, #0B0F15 60%, #080B10 100%);
+}
+.map svg{ position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.pin{ position: absolute; transform: translate(-50%,-50%); }
+.pin .glyph{
+  width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid var(--ink);
+  display: grid; place-items: center;
+}
+.pin .tag{
+  position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+  font-family: var(--mono); font-size: 8.5px; font-weight: 500;
+  letter-spacing: .07em; white-space: nowrap;
+  background: rgba(10,13,18,.86); border: 1px solid var(--line);
+  padding: 1px 5px; border-radius: 2px; color: var(--bone-2);
+}
+.pin.unit .glyph{ background: var(--green); }
+.pin.busy .glyph{ background: var(--blue); }
+.pin.off  .glyph{ background: var(--bone-3); }
+.pin.site .glyph{ border-radius: 1px; background: transparent; border: 1.5px solid var(--bone-3); width: 8px; height: 8px; }
+.pin.alt  .glyph{ background: var(--amber); }
+
+.pin.hot .glyph{ background: var(--red); width: 13px; height: 13px; }
+.pin.hot .ring{
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 1.5px solid var(--red);
+  animation: ping 2.6s cubic-bezier(.25,.6,.3,1) infinite;
+}
+.pin.hot .ring:nth-of-type(2){ animation-delay: .85s; }
+.pin.hot .ring:nth-of-type(3){ animation-delay: 1.7s; }
+@keyframes ping{
+  0%   { width: 13px; height: 13px; opacity: .85; }
+  100% { width: 128px; height: 128px; opacity: 0; }
+}
+.pin.hot .tag{ background: var(--red-bg); border-color: rgba(255,74,90,.45); color: var(--red); font-weight: 600; }
+
+.dash-line{ stroke-dasharray: 4 4; animation: march 1.1s linear infinite; }
+@keyframes march{ to{ stroke-dashoffset: -8; } }
+
+.map-legend{
+  position: absolute; left: 12px; bottom: 12px;
+  display: flex; gap: 12px; padding: 7px 11px;
+  background: rgba(10,13,18,.88); border: 1px solid var(--line); border-radius: var(--r);
+}
+.map-legend span{ display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--bone-2); }
+.map-scale{
+  position: absolute; right: 12px; bottom: 12px;
+  font-family: var(--mono); font-size: 9px; color: var(--bone-3);
+  display: flex; align-items: center; gap: 6px;
+}
+.map-scale i{ display: block; width: 42px; height: 1px; background: var(--bone-3); position: relative; }
+.map-scale i::before, .map-scale i::after{ content:""; position: absolute; width: 1px; height: 5px; background: var(--bone-3); top: -4px; }
+.map-scale i::after{ right: 0; }
+
+/* ── proximity engine ───────────────────────────────────────────────────── */
+
+.prox{ flex: none; border-top: 1px solid var(--line); background: var(--surface); }
+.prox-head{
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 14px; border-bottom: 1px solid var(--line);
+}
+.prox-head h4{
+  font-family: var(--display); font-weight: 700; font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; margin: 0;
+  display: flex; align-items: center;
+}
+.prox-head .q{
+  font-family: var(--mono); font-size: 9.5px; color: var(--bone-3); letter-spacing: .05em;
+}
+.prox-head .q b{ color: var(--green); font-weight: 500; }
+
+.unit-row{
+  display: grid;
+  grid-template-columns: 22px minmax(0,1fr) 66px 58px 94px auto;
+  align-items: center; gap: 10px;
+  padding: 9px 14px; border-bottom: 1px solid var(--line);
+}
+.unit-row:last-child{ border-bottom: 0; }
+.unit-row.best{ background: linear-gradient(90deg, rgba(62,207,142,.07), transparent 60%); }
+.unit-row .rank{
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-3); color: var(--bone-2);
+}
+.unit-row.best .rank{ background: var(--green); color: #08120D; }
+.unit-row .cs{ font-family: var(--mono); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+.unit-row .sub{ font-size: 11px; color: var(--bone-2); }
+.unit-row .met{ font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.unit-row .met s{ text-decoration: none; font-size: 9px; color: var(--bone-3); }
+.btn{
+  font-family: var(--display); font-weight: 700; font-size: 10.5px;
+  letter-spacing: .12em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: var(--r); border: 1px solid var(--line-2);
+  background: var(--surface-3); color: var(--bone-2); white-space: nowrap;
+}
+.btn.primary{ background: var(--blade); border-color: var(--blade); color: #fff; }
+
+/* ── right column ───────────────────────────────────────────────────────── */
+
+.tabs{ display: flex; border-bottom: 1px solid var(--line); background: var(--surface-2); flex: none; }
+.tabs div{
+  padding: 10px 14px; font-family: var(--mono); font-size: 9.5px;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--bone-3);
+  border-bottom: 2px solid transparent;
+}
+.tabs div.on{ color: var(--bone); border-bottom-color: var(--blade-lt); }
+
+.blk{ padding: 13px 14px; border-bottom: 1px solid var(--line); }
+.blk-h{ display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+.blk-h h5{
+  font-family: var(--mono); font-size: 9px; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--bone-3); margin: 0; font-weight: 500;
+  display: flex; align-items: center;
+}
+
+.inc-id{ display: flex; align-items: baseline; gap: 9px; margin-bottom: 4px; }
+.inc-id b{ font-family: var(--mono); font-size: 14px; font-weight: 600; letter-spacing: .03em; }
+.inc-title{ font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.01em; margin: 2px 0 8px; }
+
+.kv{ display: grid; grid-template-columns: 88px 1fr; gap: 5px 10px; font-size: 11.5px; }
+.kv dt{ font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--bone-3); padding-top: 2px; }
+.kv dd{ margin: 0; color: var(--bone-2); }
+.kv dd b{ color: var(--bone); font-weight: 600; }
+
+/* NLP module */
+.nlp{ background: var(--surface-2); }
+.wave{ display: flex; align-items: center; gap: 2px; height: 22px; margin: 0 0 10px; }
+.wave i{ width: 2px; background: var(--green); border-radius: 1px; opacity: .8; animation: vu 1.15s ease-in-out infinite; }
+@keyframes vu{ 0%,100%{ height: 3px; } 50%{ height: 100%; } }
+
+.line{ display: flex; gap: 9px; margin-bottom: 7px; font-size: 11.5px; }
+.line time{ font-family: var(--mono); font-size: 10px; color: var(--bone-3); flex: none; padding-top: 1px; }
+.line p{ margin: 0; color: var(--bone-2); }
+.line p b{ color: var(--bone); font-weight: 600; }
+.line.live p{ color: var(--bone); }
+.line.live p::after{
+  content:""; display: inline-block; width: 6px; height: 12px;
+  background: var(--green); margin-left: 3px; vertical-align: -2px;
+  animation: caret .9s steps(1) infinite;
+}
+@keyframes caret{ 50%{ opacity: 0; } }
+
+.ents{ display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.ent{
+  font-family: var(--mono); font-size: 9px; letter-spacing: .06em;
+  padding: 3px 7px; border-radius: 2px;
+  background: var(--surface-3); border: 1px solid var(--line-2);
+}
+.ent s{ text-decoration: none; color: var(--bone-3); }
+.ent b{ color: var(--bone); font-weight: 600; }
+
+.tl{ position: relative; padding-left: 15px; }
+.tl::before{ content:""; position: absolute; left: 3px; top: 5px; bottom: 5px; width: 1px; background: var(--line-2); }
+.tl div{ position: relative; margin-bottom: 8px; font-size: 11.5px; color: var(--bone-2); }
+.tl div::before{
+  content:""; position: absolute; left: -15px; top: 5px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--bone-3);
+}
+.tl div.now::before{ background: var(--red); border-color: var(--red); }
+.tl time{ font-family: var(--mono); font-size: 10px; color: var(--bone-3); display: block; }
+
+/* ── modal (screen 02) ──────────────────────────────────────────────────── */
+
+.mk-modal{ width: 720px; }
+.modal{
+  background: var(--surface); border: 1px solid var(--line-2);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.modal-h{
+  padding: 16px 20px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px; background: var(--surface-2);
+}
+.modal-h h3{
+  font-family: var(--display); font-weight: 700; font-size: 15px;
+  letter-spacing: .01em; margin: 0; display: flex; align-items: center;
+}
+.modal-b{ padding: 20px; }
+.modal-f{
+  padding: 14px 20px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px; background: var(--surface-2);
+}
+
+.confirm-grid{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--line); border: 1px solid var(--line); margin-bottom: 18px;
+}
+.confirm-grid > div{ background: var(--surface-2); padding: 12px 14px; }
+.confirm-grid dt{ font-family: var(--mono); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; color: var(--bone-3); margin-bottom: 4px; }
+.confirm-grid dd{ margin: 0; font-size: 13px; font-weight: 600; }
+.confirm-grid dd small{ display: block; font-weight: 400; font-size: 11px; color: var(--bone-2); margin-top: 2px; }
+
+.mfa{
+  border: 1px solid rgba(242,163,60,.3); background: var(--amber-bg);
+  border-radius: var(--r); padding: 14px 16px; margin-bottom: 16px;
+}
+.mfa h6{ font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); margin: 0 0 4px; }
+.mfa p{ margin: 0 0 11px; font-size: 12px; color: var(--bone-2); }
+.otp{ display: flex; gap: 7px; }
+.otp i{
+  width: 34px; height: 40px; border-radius: var(--r);
+  border: 1px solid var(--line-2); background: var(--ink);
+  display: grid; place-items: center;
+  font-family: var(--mono); font-size: 17px; font-weight: 500; font-style: normal;
+}
+.otp i.f{ border-color: var(--amber); color: var(--bone); }
+.otp i.c{ border-color: var(--amber); box-shadow: 0 0 0 2px rgba(242,163,60,.14); }
+
+.chan{ display: flex; gap: 8px; }
+.chan div{
+  flex: 1; padding: 10px 12px; border-radius: var(--r);
+  border: 1px solid var(--line-2); background: var(--surface-2);
+  display: flex; align-items: center; gap: 8px; font-size: 11.5px;
+}
+.chan div.on{ border-color: var(--green); background: var(--green-bg); }
+.chan b{ font-weight: 600; }
+.chan s{ text-decoration: none; color: var(--bone-3); font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; margin-left: auto; }
+
+/* ── NLP detail (screen 03) ─────────────────────────────────────────────── */
+
+.mk-nlp{ width: 940px; }
+.nlp-panel{
+  display: grid; grid-template-columns: 1fr 330px;
+  background: var(--surface); border: 1px solid var(--line-2);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.nlp-l{ border-right: 1px solid var(--line); }
+.nlp-bar{
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+}
+.nlp-bar h4{ font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 0; display: flex; align-items: center; }
+.rec{ display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.rec i{ width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink{ 50%{ opacity: .25; } }
+
+.transcript{ padding: 16px; }
+.turn{ display: flex; gap: 11px; margin-bottom: 13px; }
+.turn time{ font-family: var(--mono); font-size: 10px; color: var(--bone-3); flex: none; width: 52px; padding-top: 2px; }
+.turn .who{
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+  width: 74px; flex: none; padding-top: 3px;
+}
+.turn .who.op{ color: var(--blue); }
+.turn .who.fd{ color: var(--green); }
+.turn p{ margin: 0; font-size: 13px; color: var(--bone-2); }
+.turn p mark{
+  background: rgba(163,46,62,.22); color: var(--bone);
+  border-bottom: 1px solid var(--blade-lt); padding: 0 1px;
+  border-radius: 1px;
+}
+.conf{ font-family: var(--mono); font-size: 9.5px; color: var(--bone-3); margin-left: auto; flex: none; padding-top: 3px; }
+
+.nlp-r{ background: var(--surface-2); }
+.code{
+  font-family: var(--mono); font-size: 11px; line-height: 1.65;
+  padding: 14px 16px; margin: 0; overflow-x: auto;
+  color: var(--bone-2);
+}
+.code .k{ color: var(--blue); }
+.code .s{ color: var(--green); }
+.code .p{ color: var(--bone-3); }
+
+/* ── phone (screen 04) ──────────────────────────────────────────────────── */
+
+.mk-phone{ width: 100%; display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; padding: 34px 20px; }
+.phone{
+  width: 330px; flex: none;
+  border: 9px solid #05070A; border-radius: 34px;
+  background: var(--ink); overflow: hidden;
+  box-shadow: 0 22px 50px rgba(0,0,0,.6), 0 0 0 1px var(--line-2);
+}
+.ph-status{
+  display: flex; align-items: center; padding: 9px 18px 5px;
+  font-family: var(--mono); font-size: 10px; color: var(--bone-2);
+  font-variant-numeric: tabular-nums;
+}
+.ph-status .sp{ flex: 1; }
+.ph-top{
+  padding: 8px 16px 12px; border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.ph-top .row{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ph-top .ref{ font-family: var(--mono); font-size: 11px; color: var(--bone-2); letter-spacing: .04em; }
+.ph-top h3{ font-family: var(--display); font-weight: 700; font-size: 17px; margin: 0; letter-spacing: -.01em; }
+.ph-top .site{ font-size: 11.5px; color: var(--bone-2); margin-top: 2px; }
+
+.ph-body{ padding: 14px 16px 16px; }
+.fld{ margin-bottom: 16px; }
+.fld > label{
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--bone-3); margin-bottom: 7px;
+}
+.req{ color: var(--blade-lt); }
+
+.sealed{
+  border: 1px solid var(--line-2); border-radius: var(--r);
+  background: var(--surface-2); overflow: hidden;
+}
+.sealed .cap{
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 11px; background: var(--surface-3);
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--bone-2);
+  border-bottom: 1px solid var(--line-2);
+}
+.sealed .cap b{ margin-left: auto; color: var(--green); font-weight: 500; }
+.sealed dl{ margin: 0; padding: 9px 11px; display: grid; grid-template-columns: 62px 1fr; gap: 4px 9px; }
+.sealed dt{ font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--bone-3); padding-top: 2px; }
+.sealed dd{ margin: 0; font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--bone); }
+
+.opts{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.opt{
+  padding: 11px 10px; border-radius: var(--r);
+  border: 1px solid var(--line-2); background: var(--surface-2);
+  font-size: 12px; font-weight: 500; text-align: center;
+}
+.opt.on{ border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 600; }
+
+.tagset{ display: flex; flex-wrap: wrap; gap: 6px; }
+.tag{
+  padding: 6px 10px; border-radius: 14px; font-size: 11.5px;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--bone-2);
+}
+.tag.on{ border-color: var(--bone); background: var(--bone); color: var(--ink); font-weight: 600; }
+
+.stepper{ display: flex; align-items: center; gap: 12px; }
+.stepper i{
+  width: 36px; height: 36px; border-radius: var(--r);
+  border: 1px solid var(--line-2); background: var(--surface-2);
+  display: grid; place-items: center; font-style: normal; font-size: 16px; color: var(--bone-2);
+}
+.stepper b{ font-family: var(--mono); font-size: 19px; font-weight: 500; min-width: 22px; text-align: center; }
+
+.toggle{ display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.toggle i{
+  width: 38px; height: 22px; border-radius: 11px; flex: none;
+  background: var(--surface-3); border: 1px solid var(--line-2); position: relative;
+}
+.toggle i::after{
+  content:""; position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%; background: var(--bone-3);
+}
+.toggle i.on{ background: var(--green-bg); border-color: var(--green); }
+.toggle i.on::after{ left: auto; right: 2px; background: var(--green); }
+
+.shots{ display: flex; gap: 8px; }
+.shot{
+  flex: 1; aspect-ratio: 4/3; border-radius: var(--r);
+  border: 1px dashed var(--line-2); background: var(--surface-2);
+  display: grid; place-items: center; color: var(--bone-3);
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+}
+.shot.filled{
+  border-style: solid; border-color: var(--line-2);
+  background: linear-gradient(140deg, #1E2733, #131A24);
+  color: var(--bone-2);
+}
+
+.voice-note{
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--r);
+  border: 1px solid var(--line-2); background: var(--surface-2);
+}
+.voice-note .bars{ display: flex; align-items: center; gap: 2px; height: 18px; flex: 1; }
+.voice-note .bars i{ width: 2px; background: var(--bone-3); border-radius: 1px; }
+
+.submit{
+  display: block; width: 100%; padding: 14px;
+  border-radius: var(--r); border: 0;
+  background: var(--blade); color: #fff;
+  font-family: var(--display); font-weight: 700; font-size: 13px;
+  letter-spacing: .12em; text-transform: uppercase; text-align: center;
+}
+.ph-foot{ font-size: 10.5px; color: var(--bone-3); text-align: center; margin-top: 9px; line-height: 1.45; }
+
+.banner{
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; font-size: 11.5px;
+  background: var(--amber-bg); color: var(--amber);
+  border-bottom: 1px solid rgba(242,163,60,.25);
+}
+
+/* ── flow strip ─────────────────────────────────────────────────────────── */
+
+.flow{ overflow-x: auto; padding-bottom: 6px; }
+.flow-inner{ display: flex; gap: 0; min-width: 940px; }
+.stage{
+  flex: 1; padding: 20px 20px 22px; background: var(--surface);
+  border: 1px solid var(--line); border-right: 0; position: relative;
+}
+.stage:last-child{ border-right: 1px solid var(--line); }
+.stage::after{
+  content:""; position: absolute; right: -7px; top: 50%;
+  width: 12px; height: 12px; transform: translateY(-50%) rotate(45deg);
+  border-top: 1px solid var(--line); border-right: 1px solid var(--line);
+  background: var(--surface); z-index: 2;
+}
+.stage:last-child::after{ display: none; }
+.stage .n{ font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--blade-lt); }
+.stage h4{ font-family: var(--display); font-weight: 700; font-size: 14.5px; margin: 7px 0 9px; letter-spacing: -.005em; }
+.stage .to{ font-size: 12.5px; color: var(--bone-2); margin: 0 0 14px; }
+.stage .as{
+  font-size: 11.5px; color: var(--bone-3);
+  padding-top: 11px; border-top: 1px dashed var(--line-2);
+}
+.stage .as em{
+  font-style: normal; text-decoration: line-through;
+  text-decoration-color: rgba(163,46,62,.85);
+  text-decoration-thickness: 1px;
+}
+.stage .as b{
+  display: block; font-family: var(--mono); font-size: 8.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--bone-3);
+  margin-bottom: 4px; font-weight: 500;
+}
+
+/* ── input spec table ───────────────────────────────────────────────────── */
+
+.tbl-wrap{ overflow-x: auto; border: 1px solid var(--line); }
+table{ width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); }
+th, td{ text-align: left; padding: 11px 15px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+th{
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--bone-3); font-weight: 500;
+  background: var(--surface-2); border-bottom-color: var(--line-2);
+}
+td:first-child{ font-weight: 600; white-space: nowrap; }
+td.mono{ font-family: var(--mono); font-size: 11.5px; color: var(--bone-2); }
+tr:last-child td{ border-bottom: 0; }
+.tag-sys{ color: var(--green); }
+.tag-tap{ color: var(--blue); }
+.tag-typ{ color: var(--amber); }
+
+/* ── footer ─────────────────────────────────────────────────────────────── */
+
+.pg-foot{
+  margin-top: 88px; padding-top: 26px; border-top: 1px solid var(--line-2);
+  display: flex; flex-wrap: wrap; gap: 18px; align-items: baseline;
+  font-size: 12.5px; color: var(--bone-3);
+}
+.pg-foot b{ color: var(--bone-2); font-weight: 600; }
+
+@media (max-width: 640px){
+  .pg{ padding: 0 18px 64px; }
+  .pg-head{ padding: 48px 0 28px; }
+  .sec{ padding-top: 60px; }
+  .sec-head{ gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="pg">
+
+<!-- ═══════════════════════════ MASTHEAD ═══════════════════════════════ -->
+<header class="pg-head">
+  <div class="wordmark">
+    <i class="blade"></i>
+    <b>Espada</b>
+    <span>Interface Design Dossier</span>
+  </div>
+
+  <h1>Four screens that close the gap between the <em>alarm</em> and the <em>log</em>.</h1>
+
+  <p class="pg-lede">
+    Halogen's Ikeja fusion centre already has every piece of information it needs — it just
+    has them on different screens, in different apps, and on paper. This is the interface
+    design for <strong>Espada Crime Dispatch</strong>: one console for the dispatcher, one
+    form for the guard, and a sealed record at the end of both.
+  </p>
+
+  <dl class="meta-grid">
+    <div><dt>Course</dt><dd>INS 204 · Systems Analysis &amp; Design</dd></div>
+    <div><dt>Deliverable</dt><dd>UI Design &amp; Screen Flow</dd></div>
+    <div><dt>Owner</dt><dd>Obi Omasirichukwu Joan</dd></div>
+    <div><dt>Role</dt><dd>Systems Analyst (Software Designer)</dd></div>
+    <div><dt>Case study</dt><dd>Halogen Group, Ikeja Hub</dd></div>
+  </dl>
+</header>
+
+<!-- ═══════════════════════════ DESIGN SYSTEM ══════════════════════════ -->
+<section class="sec" id="system">
+  <div class="sec-head">
+    <div class="sec-num">00</div>
+    <h2>The design language</h2>
+  </div>
+  <div class="sec-rule"></div>
+  <p class="sec-intro">
+    Two rules govern every screen. <strong>Colour is reserved for state</strong> — the brand
+    accent is a deep oxblood that never appears on an incident, so when something turns red
+    on screen it means exactly one thing. And <strong>machine-captured data is set in mono,
+    human-entered data is set in sans</strong> — a dispatcher can tell at a glance which
+    values a person could have typed and which ones the system sealed.
+  </p>
+
+  <div class="sys">
+    <div class="sys-card">
+      <h3>Ground &amp; brand</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#0A0D12"></i><div><b>Ink</b><small>#0A0D12 · console ground</small></div></div>
+        <div class="sw"><i style="background:#11151D"></i><div><b>Surface</b><small>#11151D · panels</small></div></div>
+        <div class="sw"><i style="background:#232B38"></i><div><b>Hairline</b><small>#232B38 · division</small></div></div>
+        <div class="sw"><i style="background:#A32E3E"></i><div><b>Blade</b><small>#A32E3E · brand only</small></div></div>
+        <div class="sw"><i style="background:#E9E5DC"></i><div><b>Bone</b><small>#E9E5DC · primary text</small></div></div>
+      </div>
+    </div>
+
+    <div class="sys-card">
+      <h3>Operational signal</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#FF4A5A"></i><div><b>Code Red</b><small>#FF4A5A · life at risk</small></div></div>
+        <div class="sw"><i style="background:#F2A33C"></i><div><b>Code Amber</b><small>#F2A33C · verify &amp; respond</small></div></div>
+        <div class="sw"><i style="background:#3ECF8E"></i><div><b>Available</b><small>#3ECF8E · unit free · resolved</small></div></div>
+        <div class="sw"><i style="background:#4C9BF5"></i><div><b>Committed</b><small>#4C9BF5 · en route · on scene</small></div></div>
+        <div class="sw"><i style="background:#78828F"></i><div><b>Offline</b><small>#78828F · no signal · off shift</small></div></div>
+      </div>
+    </div>
+
+    <div class="sys-card">
+      <h3>Typography</h3>
+      <div class="type-spec">
+        <div>
+          <p class="tsp-1">ARMED INTRUSION</p>
+          <small>Archivo 700–800 · headings, call-to-action</small>
+        </div>
+        <div>
+          <p class="tsp-2">Gate code held by ALPHA-07; approach from Sowemimo St.</p>
+          <small>IBM Plex Sans 400–600 · everything a person wrote</small>
+        </div>
+        <div>
+          <p class="tsp-3">6.6018°N, 3.3515°E · 22:41:07</p>
+          <small>IBM Plex Mono 400–500 · everything the system captured</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SCREEN 01 ══════════════════════════════ -->
+<section class="sec" id="dashboard">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <h2>Unified command dashboard — intake, map and client record on one pane</h2>
+  </div>
+  <div class="sec-rule"></div>
+  <p class="sec-intro">
+    This is the screen that kills the swivel-chair gap. The alert feed, the tracking map and
+    the client's site record are three columns of <strong>one</strong> window, and the
+    proximity engine's answer sits directly under the map — so the dispatcher never looks
+    away from the incident to find the van.
+  </p>
+
+  <div class="frame-wrap">
+    <div class="frame-scroll">
+      <div class="frame-bar">
+        <i></i><i></i><i></i>
+        <span>espada.halogen.internal / dispatch — Ikeja Hub — Operator T. Bello</span>
+      </div>
+
+      <div class="mk">
+        <!-- top bar -->
+        <div class="topbar">
+          <div class="mark"><i></i><b>Espada</b></div>
+          <div class="hub">Fusion Centre · Ikeja Hub</div>
+          <div class="search">
+            <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" fill="none"/>
+            </svg>
+            Search incidents, sites, units, call signs…
+          </div>
+          <div class="feeds">
+            <span class="pill green"><i class="dot"></i>Radio</span>
+            <span class="pill green"><i class="dot"></i>GSM</span>
+            <span class="pill green"><i class="dot"></i>Trackers</span>
+            <span class="pill amber"><i class="dot"></i>CCTV 2 down</span>
+          </div>
+          <div class="clock num">22:41:07 <s>WAT</s></div>
+          <div class="optag">
+            <div class="av">TB</div>
+            <div>
+              <b>T. Bello</b>
+              <span class="lbl">Dispatcher L2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="shell">
+          <!-- MAP + PROXIMITY -->
+          <div class="col col-b">
+            <div class="ph">
+              <h4>Live map · Ikeja sector<span class="cal">2</span></h4>
+              <div class="sp"></div>
+              <div class="chips">
+                <span class="chip on">Units</span>
+                <span class="chip on">Sites</span>
+                <span class="chip">Geofences</span>
+                <span class="chip">Incident heat</span>
+              </div>
+            </div>
+
+            <div class="map">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Stylised map of the Ikeja response sector">
+                <!-- water -->
+                <path d="M0 5 Q26 11 52 4 T100 9 L100 0 L0 0 Z" fill="#0E1A24"/>
+                <!-- green space -->
+                <rect x="66" y="24" width="21" height="15" fill="#111E18"/>
+                <!-- arterial roads -->
+                <g stroke="#1D242F" stroke-width="7" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="square">
+                  <path d="M0 24 H100"/><path d="M0 68 H100"/><path d="M30 0 V100"/><path d="M70 0 V100"/>
+                </g>
+                <g stroke="#2A3341" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke">
+                  <path d="M0 46 H100"/><path d="M0 86 H100"/><path d="M14 0 V100"/><path d="M50 0 V100"/><path d="M87 0 V100"/>
+                  <path d="M0 96 L100 12"/>
+                </g>
+                <!-- geofence around the live incident -->
+                <circle cx="44" cy="47" r="13" fill="rgba(255,74,90,.05)" stroke="rgba(255,74,90,.32)"
+                        stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+                <!-- proximity vectors: incident → three suggested units -->
+                <g stroke="#3ECF8E" stroke-width="1.2" fill="none" vector-effect="non-scaling-stroke" class="dash-line" opacity=".75">
+                  <path d="M44 47 L35 33"/>
+                  <path d="M44 47 L56 63"/>
+                </g>
+                <g stroke="#3ECF8E" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" class="dash-line" opacity=".4">
+                  <path d="M44 47 L23 67"/>
+                </g>
+              </svg>
+
+              <!-- client sites -->
+              <div class="pin site" style="left:18%;top:30%"><div class="glyph"></div></div>
+              <div class="pin site" style="left:64%;top:20%"><div class="glyph"></div></div>
+              <div class="pin site" style="left:80%;top:76%"><div class="glyph"></div></div>
+              <div class="pin site" style="left:40%;top:82%"><div class="glyph"></div></div>
+
+              <!-- other live incidents -->
+              <div class="pin alt" style="left:76%;top:31%"><div class="glyph"></div><div class="tag">Alausa · Amber</div></div>
+              <div class="pin alt" style="left:12%;top:59%"><div class="glyph"></div></div>
+
+              <!-- units -->
+              <div class="pin unit" style="left:35%;top:33%"><div class="glyph"></div><div class="tag">ALPHA-07 · free</div></div>
+              <div class="pin unit" style="left:56%;top:63%"><div class="glyph"></div><div class="tag">CHARLIE-03 · free</div></div>
+              <div class="pin busy" style="left:23%;top:67%"><div class="glyph"></div><div class="tag">DELTA-02 · returning</div></div>
+              <div class="pin busy" style="left:74%;top:36%"><div class="glyph"></div><div class="tag">BRAVO-11 · on scene</div></div>
+              <div class="pin off"  style="left:89%;top:58%"><div class="glyph"></div><div class="tag">ECHO-05 · off shift</div></div>
+
+              <!-- the live incident -->
+              <div class="pin hot" style="left:44%;top:47%">
+                <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+                <div class="glyph"></div>
+                <div class="tag">INC-2026-0883 · Zenith Terrace</div>
+              </div>
+
+              <div class="map-legend">
+                <span><i class="dot" style="color:#FF4A5A"></i>Live incident</span>
+                <span><i class="dot" style="color:#3ECF8E"></i>Available unit</span>
+                <span><i class="dot" style="color:#4C9BF5"></i>Committed</span>
+                <span><i class="dot" style="color:#78828F"></i>Off shift</span>
+              </div>
+              <div class="map-scale"><i></i>1 km</div>
+            </div>
+
+            <!-- proximity engine -->
+            <div class="prox">
+              <div class="prox-head">
+                <h4>Proximity engine<span class="cal">3</span></h4>
+                <div class="q">matched against 34 active units for <b>INC-2026-0883</b> · returned in 0.4 s</div>
+                <div class="sp" style="flex:1"></div>
+                <span class="chip">Re-run match</span>
+              </div>
+
+              <div class="unit-row best">
+                <div class="rank">1</div>
+                <div>
+                  <div class="cs">ALPHA-07</div>
+                  <div class="sub">Patrol van · crew 2 · Okafor, Danjuma</div>
+                  <div class="lbl">Holds the gate code for this site</div>
+                </div>
+                <div><div class="met">1.2 <s>km</s></div><div class="lbl">Distance</div></div>
+                <div><div class="met">4 <s>min</s></div><div class="lbl">ETA</div></div>
+                <div><span class="pill green"><i class="dot"></i>Available</span></div>
+                <div><span class="btn primary">Dispatch</span></div>
+              </div>
+
+              <div class="unit-row">
+                <div class="rank">2</div>
+                <div>
+                  <div class="cs">CHARLIE-03</div>
+                  <div class="sub">Response bike · crew 1 · Adeyemi</div>
+                  <div class="lbl">Fastest through Opebi traffic</div>
+                </div>
+                <div><div class="met">1.9 <s>km</s></div><div class="lbl">Distance</div></div>
+                <div><div class="met">6 <s>min</s></div><div class="lbl">ETA</div></div>
+                <div><span class="pill green"><i class="dot"></i>Available</span></div>
+                <div><span class="btn">Dispatch</span></div>
+              </div>
+
+              <div class="unit-row">
+                <div class="rank">3</div>
+                <div>
+                  <div class="cs">DELTA-02</div>
+                  <div class="sub">Patrol van · crew 3 · clears in 2 min</div>
+                  <div class="lbl">Armed escort qualified</div>
+                </div>
+                <div><div class="met">2.6 <s>km</s></div><div class="lbl">Distance</div></div>
+                <div><div class="met">9 <s>min</s></div><div class="lbl">ETA</div></div>
+                <div><span class="pill blue"><i class="dot"></i>Returning</span></div>
+                <div><span class="btn">Dispatch</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT PANEL — incident + proximity -->
+          <div class="col col-c">
+
+            <div class="blk">
+              <div class="inc-id">
+                <b class="num">INC-2026-0883</b>
+                <span class="pill red">Code Red</span>
+              </div>
+              <div class="inc-title">Armed intrusion</div>
+              <dl class="kv">
+                <dt>Raised</dt><dd class="num">22:40:18 · 47 s ago</dd>
+                <dt>Source</dt><dd>Panic button — <b>gate house 1</b></dd>
+                <dt>Coordinates</dt><dd class="num">6.6018°N, 3.3515°E</dd>
+                <dt>SLA</dt><dd><b>8 min</b> response · 7:13 remaining</dd>
+              </dl>
+            </div>
+
+            <div class="blk">
+              <div class="blk-h">
+                <h5>Client site record<span class="cal">4</span></h5>
+                <div class="sp" style="flex:1"></div>
+                <span class="pill grey">Premium 24/7</span>
+              </div>
+              <dl class="kv">
+                <dt>Site</dt><dd><b>Zenith Terrace Estate</b><br>Plot 14 Sowemimo St, Ikeja GRA</dd>
+                <dt>Contact</dt><dd><b>Mrs A. Okonjo</b> · Estate manager<br><span class="num">+234 803 •• •• 41</span></dd>
+                <dt>Access</dt><dd>Gate code held by ALPHA-07. Isaac John is one-way after 21:00.</dd>
+                <dt>Risk</dt><dd><b>3 prior attempts</b> in 90 days · 2 guards posted</dd>
+              </dl>
+            </div>
+
+            <div class="blk nlp">
+              <div class="blk-h">
+                <h5>Live voice log<span class="cal">5</span></h5>
+                <div class="sp" style="flex:1"></div>
+                <span class="pill green"><i class="dot"></i>Transcribing</span>
+              </div>
+
+              <div class="wave">
+                <i style="height:40%;animation-delay:0s"></i><i style="height:70%;animation-delay:.08s"></i>
+                <i style="height:100%;animation-delay:.16s"></i><i style="height:55%;animation-delay:.24s"></i>
+                <i style="height:85%;animation-delay:.32s"></i><i style="height:30%;animation-delay:.4s"></i>
+                <i style="height:65%;animation-delay:.48s"></i><i style="height:95%;animation-delay:.56s"></i>
+                <i style="height:45%;animation-delay:.64s"></i><i style="height:75%;animation-delay:.72s"></i>
+                <i style="height:35%;animation-delay:.8s"></i><i style="height:60%;animation-delay:.88s"></i>
+                <i style="height:88%;animation-delay:.96s"></i><i style="height:50%;animation-delay:1.04s"></i>
+                <i style="height:25%;animation-delay:1.12s"></i>
+              </div>
+
+              <div class="line">
+                <time>22:40:52</time>
+                <p><b>Control:</b> Alpha-07, confirm you are clear of Allen Avenue.</p>
+              </div>
+              <div class="line">
+                <time>22:41:01</time>
+                <p><b>Alpha-07:</b> Control, we are clear. Two men over the rear wall, one appears armed.</p>
+              </div>
+              <div class="line live">
+                <time>22:41:06</time>
+                <p><b>Control:</b> Copy. Code Red, armed robbery at Ikeja GRA, dispatching</p>
+              </div>
+
+              <div class="ents">
+                <span class="ent"><s>threat</s> <b>Code Red</b></span>
+                <span class="ent"><s>type</s> <b>Armed robbery</b></span>
+                <span class="ent"><s>location</s> <b>Ikeja GRA</b></span>
+                <span class="ent"><s>unit</s> <b>Alpha-07</b></span>
+              </div>
+            </div>
+
+            <div class="blk">
+              <div class="blk-h"><h5>Audit timeline</h5></div>
+              <div class="tl">
+                <div class="now"><time>22:41:07</time>Awaiting dispatch decision</div>
+                <div><time>22:40:22</time>Proximity match returned 3 units</div>
+                <div><time>22:40:19</time>Incident created · queued Code Red</div>
+                <div><time>22:40:18</time>Panic button · gate house 1</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <p class="scroll-note">↔ Scroll the frame to see the full 1280 px console</p>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>1</b><p><strong>One queue, sorted by consequence</strong>Every channel — panic button, IoT alarm, geofence, CCTV analytics, phone call — lands in the same list. The severity blade and the running timer do the triage; the source chip tells the operator how much to trust it.</p></div>
+    <div class="note"><b>2</b><p><strong>The map is a column, not a window</strong>Selecting an incident recentres the map and draws the vectors to the suggested units. Nothing the dispatcher needs is behind another application.</p></div>
+    <div class="note"><b>3</b><p><strong>The engine's answer, not its data</strong>Three ranked units with road distance, ETA, crew and one reason each. Rank 1 is pre-selected but never auto-dispatched — the operator still decides, in one click.</p></div>
+    <div class="note"><b>4</b><p><strong>Client record where the call happens</strong>Gate codes, the one-way street after 21:00, prior attempts. This is what the operator currently reads off a second system or remembers.</p></div>
+    <div class="note"><b>5</b><p><strong>Radio traffic writes itself down</strong>The voice log transcribes as it happens and lifts the four fields the incident record needs. The operator corrects; they don't type.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SCREEN 02 ══════════════════════════════ -->
+<section class="sec" id="dispatch">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <h2>Dispatch confirmation — one click, one deliberate pause</h2>
+  </div>
+  <div class="sec-rule"></div>
+  <p class="sec-intro">
+    Sending armed responders is irreversible, so the click that does it gets a confirmation —
+    but a fast one. Everything is pre-filled from the incident; the only thing the operator
+    supplies is their second factor. <strong>The modal exists to be dismissed in four
+    seconds</strong>, and it doubles as the moment the notification channels are chosen so
+    the dispatcher stops making three separate calls.
+  </p>
+
+  <div class="frame-wrap">
+    <div class="frame-scroll frame-center pad-lg">
+      <div class="mk mk-modal">
+        <div class="modal">
+          <div class="modal-h">
+            <span class="pill red">Code Red</span>
+            <h3>Dispatch ALPHA-07 to INC-2026-0883<span class="cal">6</span></h3>
+          </div>
+
+          <div class="modal-b">
+            <dl class="confirm-grid">
+              <div><dt>Unit</dt><dd>ALPHA-07 <small>Patrol van · crew of 2 · Okafor, Danjuma</small></dd></div>
+              <div><dt>Destination</dt><dd>Zenith Terrace Estate <small>Plot 14 Sowemimo St, Ikeja GRA</small></dd></div>
+              <div><dt>Estimated arrival</dt><dd class="num">22:45 <small>4 min · 1.2 km · SLA has 7:13 left</small></dd></div>
+              <div><dt>Standing orders</dt><dd>Armed intrusion <small>Do not enter alone · await Bravo backup</small></dd></div>
+            </dl>
+
+            <div class="fld" style="margin-bottom:18px">
+              <label style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone-3);margin-bottom:8px">
+                Notify on <span class="cal">7</span>
+              </label>
+              <div class="chan">
+                <div class="on"><span class="pill green" style="padding:1px 4px"><i class="dot"></i></span><b>UHF radio</b><s>Primary</s></div>
+                <div class="on"><span class="pill green" style="padding:1px 4px"><i class="dot"></i></span><b>Unit tablet</b><s>Push</s></div>
+                <div><span class="pill grey" style="padding:1px 4px"><i class="dot"></i></span><b>GSM call</b><s>Fallback</s></div>
+              </div>
+            </div>
+
+            <div class="mfa">
+              <h6>Second factor required<span class="cal">8</span></h6>
+              <p>Armed dispatch is a high-risk command. Enter the 6-digit code from your authenticator.</p>
+              <div class="otp">
+                <i class="f">4</i><i class="f">1</i><i class="f">8</i><i class="c"></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-f">
+            <span class="lbl">Logged as T. Bello · Dispatcher L2 · 22:41:07 WAT</span>
+            <div style="flex:1"></div>
+            <span class="btn">Cancel</span>
+            <span class="btn primary">Dispatch now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>6</b><p><strong>Pre-filled, never re-typed</strong>Unit, destination, ETA and the standing orders for this incident type are carried across from the match. There is no free-text field to slow the operator down.</p></div>
+    <div class="note"><b>7</b><p><strong>Every channel at once</strong>The radio call, the tablet push and the fallback GSM call fire from one action — replacing the parallel platforms the operator currently juggles by hand.</p></div>
+    <div class="note"><b>8</b><p><strong>Friction only where it belongs</strong>Six digits stand between a dispatcher and an armed deployment. Routine actions have no such gate; the same modal without MFA is used for Code Green escorts.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SCREEN 03 ══════════════════════════════ -->
+<section class="sec" id="voice">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <h2>Live voice log — the radio call becomes the record</h2>
+  </div>
+  <div class="sec-rule"></div>
+  <p class="sec-intro">
+    Right now a SITREP is spoken over UHF and then written by hand. This module listens to
+    the same channel and does both jobs at once: a running transcript on the left, and on
+    the right the structured fields it has pulled out, shown as the record that will be
+    written. <strong>Anything the engine is unsure of is left for the operator to confirm,
+    never guessed silently.</strong>
+  </p>
+
+  <div class="frame-wrap">
+    <div class="frame-scroll frame-center pad-md">
+      <div class="mk mk-nlp">
+        <div class="nlp-panel">
+          <div class="nlp-l">
+            <div class="nlp-bar">
+              <h4>Channel 3 · Ikeja response<span class="cal">9</span></h4>
+              <div style="flex:1"></div>
+              <span class="rec"><i></i>Recording</span>
+              <span class="chip">Playback</span>
+            </div>
+
+            <div class="transcript">
+              <div class="turn">
+                <time>22:40:52</time>
+                <span class="who op">Control</span>
+                <p>Alpha-07, confirm you are clear of Allen Avenue.</p>
+                <span class="conf">98%</span>
+              </div>
+              <div class="turn">
+                <time>22:41:01</time>
+                <span class="who fd">Alpha-07</span>
+                <p>Control, we are clear. Two men over the rear wall at <mark>Zenith Terrace</mark>, one appears armed.</p>
+                <span class="conf">94%</span>
+              </div>
+              <div class="turn">
+                <time>22:41:06</time>
+                <span class="who op">Control</span>
+                <p><mark>Code Red</mark>, <mark>armed robbery</mark> at <mark>Ikeja GRA</mark>, dispatching <mark>Team Alpha</mark>. Bravo-11 to stage on Sowemimo.</p>
+                <span class="conf">96%</span>
+              </div>
+              <div class="turn">
+                <time>22:41:14</time>
+                <span class="who fd">Alpha-07</span>
+                <p>Copy control, rolling now. ETA four minutes.</p>
+                <span class="conf">99%</span>
+              </div>
+              <div class="turn">
+                <time>22:41:20</time>
+                <span class="who fd">Bravo-11</span>
+                <p>Bravo-11 copies, breaking from Alausa, <span style="color:var(--amber)">[unclear — 2 s]</span> minutes out.</p>
+                <span class="conf" style="color:var(--amber)">61%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="nlp-r">
+            <div class="nlp-bar" style="border-left:0">
+              <h4>Extracted record<span class="cal">10</span></h4>
+              <div style="flex:1"></div>
+              <span class="pill amber">1 to confirm</span>
+            </div>
+
+            <pre class="code">{
+  <span class="k">"incident_id"</span>: <span class="s">"HAL-2026-883"</span>,
+  <span class="k">"transcription"</span>: <span class="s">"Code Red, armed
+     robbery at Ikeja, dispatching
+     Team Alpha."</span>,
+  <span class="k">"extracted_entities"</span>: {
+    <span class="k">"threat_level"</span>:  <span class="s">"Code Red"</span>,
+    <span class="k">"incident_type"</span>: <span class="s">"Armed Robbery"</span>,
+    <span class="k">"location"</span>:      <span class="s">"Ikeja"</span>,
+    <span class="k">"assigned_unit"</span>: <span class="s">"Team Alpha"</span>
+  },
+  <span class="k">"timestamp"</span>: <span class="s">"2026-08-08T19:06:49Z"</span>,
+  <span class="k">"status"</span>: <span class="s">"Auto-Dispatched"</span>
+}</pre>
+
+            <div class="blk" style="border-top:1px solid var(--line);border-bottom:0">
+              <div class="blk-h"><h5>Needs operator confirmation</h5></div>
+              <div class="line">
+                <time>22:41:20</time>
+                <p>Bravo-11 ETA — audio dropped for 2 s. <b>Confirm value?</b></p>
+              </div>
+              <div class="tagset" style="margin-top:8px">
+                <span class="tag">6 min</span>
+                <span class="tag">7 min</span>
+                <span class="tag">Ask again</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>9</b><p><strong>Speaker-attributed, timestamped</strong>Control and each field unit are separated and colour-coded, so the transcript reads as a conversation and the log shows who said what, when.</p></div>
+    <div class="note"><b>10</b><p><strong>Highlight shows the lift</strong>Underlined phrases in the transcript map to the fields on the right, so the operator can see where each value came from. Low-confidence audio is flagged amber and queued as a question — it is never written into the record on a guess.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SCREEN 04 ══════════════════════════════ -->
+<section class="sec" id="mobile">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <h2>Field resolution form — the paper form, replaced</h2>
+  </div>
+  <div class="sec-rule"></div>
+  <p class="sec-intro">
+    A guard filling this in is standing at a scene, at night, on a cracked phone, on a weak
+    signal. So the design starts from a hard rule: <strong>nothing the phone already knows
+    should be typed, and nothing that can be a tap should be a keyboard.</strong> The whole
+    form is one screen of taps and a single optional sentence. The sealed block at the top
+    is the proof of presence — the guard cannot reach it, and neither can anyone in the office.
+  </p>
+
+  <div class="frame-wrap">
+    <div class="frame-scroll">
+      <div class="mk mk-phone">
+
+        <!-- PHONE 1 — the form -->
+        <div class="phone">
+          <div class="ph-status">
+            <span>22:53</span><div class="sp"></div><span>▂▄ 3G</span>&nbsp;<span>68%</span>
+          </div>
+
+          <div class="banner">
+            <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 1.6 15 14.4H1L8 1.6Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M8 6.4v3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="8" cy="12" r=".85" fill="currentColor"/>
+            </svg>
+            Weak signal — saved on this phone, sends when you reconnect
+          </div>
+
+          <div class="ph-top">
+            <div class="row">
+              <span class="pill red">Code Red</span>
+              <span class="ref">INC-2026-0883</span>
+            </div>
+            <h3>Close out incident</h3>
+            <div class="site">Zenith Terrace Estate · Ikeja GRA</div>
+          </div>
+
+          <div class="ph-body">
+
+            <div class="fld">
+              <label>Captured automatically <span class="cal">11</span></label>
+              <div class="sealed">
+                <div class="cap">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm2 0h4V5a2 2 0 0 0-4 0v2Z"/></svg>
+                  Sealed — cannot be edited
+                  <b>✓ On site</b>
+                </div>
+                <dl>
+                  <dt>GPS</dt><dd>6.6018°N, 3.3515°E</dd>
+                  <dt>Accuracy</dt><dd>±6 m · matches site</dd>
+                  <dt>Arrived</dt><dd>22:45:12</dd>
+                  <dt>Now</dt><dd>22:53:40</dd>
+                  <dt>Unit</dt><dd>ALPHA-07</dd>
+                  <dt>Guard</dt><dd>HG-4471 · S. Okafor</dd>
+                </dl>
+              </div>
+            </div>
+
+            <div class="fld">
+              <label>Outcome <span class="req">required</span> <span class="cal">12</span></label>
+              <div class="opts">
+                <div class="opt on">Resolved on scene</div>
+                <div class="opt">Handed to police</div>
+                <div class="opt">False alarm</div>
+                <div class="opt">Escalated</div>
+              </div>
+            </div>
+
+            <div class="fld">
+              <label>What happened <span class="req">required</span> <span class="cal">13</span></label>
+              <div class="tagset">
+                <span class="tag on">Intruders fled</span>
+                <span class="tag">Arrest made</span>
+                <span class="tag on">Property damage</span>
+                <span class="tag">Theft confirmed</span>
+                <span class="tag">Weapon seen</span>
+                <span class="tag">Injury</span>
+                <span class="tag">Nothing found</span>
+              </div>
+            </div>
+
+            <div class="fld">
+              <label>People on scene</label>
+              <div class="stepper">
+                <i>−</i><b class="num">2</b><i>+</i>
+                <span style="font-size:11.5px;color:var(--bone-2)">civilians accounted for</span>
+              </div>
+            </div>
+
+            <div class="fld">
+              <label>Police involved</label>
+              <div class="toggle"><i class="on"></i> Yes — Area F, 2 officers</div>
+            </div>
+
+            <div class="fld">
+              <label>Photos <span class="req">1 required</span></label>
+              <div class="shots">
+                <div class="shot filled">Rear wall</div>
+                <div class="shot filled">Gate</div>
+                <div class="shot">+ Add</div>
+              </div>
+            </div>
+
+            <div class="fld">
+              <label>Anything else <span class="cal">14</span></label>
+              <div class="voice-note">
+                <span class="pill red" style="padding:3px 6px"><i class="dot"></i>0:14</span>
+                <div class="bars">
+                  <i style="height:6px"></i><i style="height:12px"></i><i style="height:17px"></i><i style="height:9px"></i>
+                  <i style="height:14px"></i><i style="height:5px"></i><i style="height:11px"></i><i style="height:16px"></i>
+                  <i style="height:8px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:10px"></i>
+                  <i style="height:15px"></i><i style="height:7px"></i><i style="height:12px"></i><i style="height:4px"></i>
+                </div>
+                <span class="lbl">Voice note</span>
+              </div>
+            </div>
+
+            <div class="submit">Submit &amp; seal report</div>
+            <p class="ph-foot">Once submitted this report cannot be edited.<br>Corrections are filed as a linked addendum.</p>
+          </div>
+        </div>
+
+        <!-- PHONE 2 — the receipt -->
+        <div class="phone">
+          <div class="ph-status">
+            <span>22:54</span><div class="sp"></div><span>▂▄ 3G</span>&nbsp;<span>68%</span>
+          </div>
+
+          <div class="ph-top">
+            <div class="row">
+              <span class="pill green"><i class="dot"></i>Filed</span>
+              <span class="ref">INC-2026-0883</span>
+            </div>
+            <h3>Report sealed</h3>
+            <div class="site">Reference HAL-2026-0883-R1</div>
+          </div>
+
+          <div class="ph-body">
+            <div class="fld">
+              <label>Confirmation <span class="cal">15</span></label>
+              <div class="sealed">
+                <div class="cap">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7h1Zm2 0h4V5a2 2 0 0 0-4 0v2Z"/></svg>
+                  Written to central log
+                  <b>✓ Synced</b>
+                </div>
+                <dl>
+                  <dt>Filed</dt><dd>22:53:58</dd>
+                  <dt>By</dt><dd>HG-4471</dd>
+                  <dt>Hash</dt><dd>a17f·9c02·bb4e</dd>
+                  <dt>On scene</dt><dd>8 min 46 s</dd>
+                </dl>
+              </div>
+            </div>
+
+            <div class="fld">
+              <label>Incident closed</label>
+              <div class="tl" style="padding-left:15px">
+                <div class="now"><time>22:53:58</time>Resolution filed by ALPHA-07</div>
+                <div><time>22:45:12</time>ALPHA-07 arrived on scene</div>
+                <div><time>22:41:09</time>Dispatched by T. Bello</div>
+                <div><time>22:40:18</time>Panic button triggered</div>
+              </div>
+            </div>
+
+            <div class="fld">
+              <label>Next</label>
+              <div class="opts">
+                <div class="opt on">Return to patrol</div>
+                <div class="opt">Take next job</div>
+              </div>
+            </div>
+
+            <p class="ph-foot" style="margin-top:20px">
+              Control has been notified. Supervisor review is automatic for Code Red closures.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>11</b><p><strong>The sealed block is the design</strong>GPS, accuracy, arrival time, unit and guard ID are captured by the device and shown on a distinct locked surface in mono type. Presence is proven by the ±6 m match against the site, so a report cannot be filed from the office.</p></div>
+    <div class="note"><b>12</b><p><strong>Outcome first, four choices</strong>The single most important field is the first tap. Four mutually exclusive outcomes cover every closure Halogen currently records on paper.</p></div>
+    <div class="note"><b>13</b><p><strong>Chips instead of a paragraph</strong>Multi-select tags produce clean, countable data that the office can report on — and they take three taps instead of three minutes of thumb-typing in the dark.</p></div>
+    <div class="note"><b>14</b><p><strong>One optional free field, spoken</strong>Anything the chips do not cover is a voice note, transcribed by the same engine as the radio log. The guard never has to write a sentence.</p></div>
+    <div class="note"><b>15</b><p><strong>A receipt, not a blank screen</strong>The guard sees the hash, the filing time and the on-scene duration. That closes the loop the paper form never did, and gives them proof they filed it.</p></div>
+  </div>
+
+  <h3 style="font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em;margin:44px 0 8px">
+    Field input specification
+  </h3>
+  <p class="sec-intro" style="margin-bottom:20px">
+    What a guard is actually asked for, and how. Nine values leave the phone; the guard
+    supplies four taps and, optionally, one voice note.
+  </p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Capture</th><th>Control</th><th>Why it is needed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GPS coordinates</td><td class="mono tag-sys">System · sealed</td><td class="mono">—</td><td>Proof of presence; blocks reports filed off-site</td></tr>
+        <tr><td>Arrival &amp; filing time</td><td class="mono tag-sys">System · sealed</td><td class="mono">—</td><td>Response-time metrics and SLA evidence</td></tr>
+        <tr><td>Unit &amp; guard ID</td><td class="mono tag-sys">System · sealed</td><td class="mono">—</td><td>Accountability without asking the guard to identify himself</td></tr>
+        <tr><td>Outcome</td><td class="mono tag-tap">Guard · 1 tap</td><td class="mono">4 exclusive options</td><td>Drives incident closure and supervisor routing</td></tr>
+        <tr><td>What happened</td><td class="mono tag-tap">Guard · 1–3 taps</td><td class="mono">Multi-select chips</td><td>Countable data for the monthly client report</td></tr>
+        <tr><td>People on scene</td><td class="mono tag-tap">Guard · stepper</td><td class="mono">0–20</td><td>Casualty and welfare check</td></tr>
+        <tr><td>Police involved</td><td class="mono tag-tap">Guard · toggle</td><td class="mono">Yes / No</td><td>Required for insurance and legal handover</td></tr>
+        <tr><td>Photos</td><td class="mono tag-tap">Guard · camera</td><td class="mono">1 min, 4 max</td><td>Evidence; geotag checked against the sealed GPS</td></tr>
+        <tr><td>Anything else</td><td class="mono tag-typ">Guard · optional</td><td class="mono">Voice note</td><td>Catches what the fixed fields cannot anticipate</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FLOW ═══════════════════════════════════ -->
+<section class="sec" id="flow">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <h2>Where the screens sit in the dispatch chain</h2>
+  </div>
+  <div class="sec-rule"></div>
+  <p class="sec-intro">
+    Five stages from alarm to sealed record. Under each one is the manual step it replaces —
+    the same five stages currently span two screens, three radios and a paper form that
+    reaches a spreadsheet the next morning.
+  </p>
+
+  <div class="flow">
+    <div class="flow-inner">
+      <div class="stage">
+        <div class="n">01</div>
+        <h4>Intake</h4>
+        <p class="to">Panic buttons, IoT alarms, geofence breaches, CCTV analytics and phone calls all raise an incident in one queue, ranked by severity.</p>
+        <div class="as"><b>Replaces</b><em>Alerts arriving across separate apps and handsets.</em></div>
+      </div>
+      <div class="stage">
+        <div class="n">02</div>
+        <h4>Match</h4>
+        <p class="to">The engine ranks every active unit by road distance and status and returns the closest three, in under a second.</p>
+        <div class="as"><b>Replaces</b><em>Reading an alarm on one screen against a tracker on another.</em></div>
+      </div>
+      <div class="stage">
+        <div class="n">03</div>
+        <h4>Dispatch</h4>
+        <p class="to">One confirmed click alerts the unit on radio, tablet and GSM at once, and stamps the audit trail with who sent whom, when.</p>
+        <div class="as"><b>Replaces</b><em>Three parallel platforms worked by hand under pressure.</em></div>
+      </div>
+      <div class="stage">
+        <div class="n">04</div>
+        <h4>On scene</h4>
+        <p class="to">Radio traffic transcribes itself into the incident record while the unit works; the guard closes out on the mobile form.</p>
+        <div class="as"><b>Replaces</b><em>A hand-written paper form, filled in at the scene.</em></div>
+      </div>
+      <div class="stage">
+        <div class="n">05</div>
+        <h4>Seal</h4>
+        <p class="to">The report is written straight to the central log with immutable GPS and timestamps. Corrections are addenda, never edits.</p>
+        <div class="as"><b>Replaces</b><em>End-of-shift transport and overnight re-typing into a spreadsheet.</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="pg-foot">
+  <b>Espada Crime Dispatch</b>
+  <span>Interface design dossier · INS 204 · University of Lagos</span>
+  <span>Obi Omasirichukwu Joan · Systems Analyst (Software Designer)</span>
+  <span>Design mockup — all sites, guards, call signs and contacts shown are fictional.</span>
+</footer>
+
+</div>
