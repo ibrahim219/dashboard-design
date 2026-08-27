@@ -247,7 +247,7 @@
     .incident-map {
       width: 100%;
       height: 140px;
-      background: #0a3a2a;
+      background: #0f1720;
       border-bottom: 1px solid var(--divider);
       position: relative;
       overflow: hidden;
@@ -259,6 +259,42 @@
       display: block;
     }
 
+    .map-water {
+      fill: #0c2233;
+    }
+
+    .map-park {
+      fill: #16261b;
+    }
+
+    .map-block {
+      fill: #17202b;
+      stroke: #1e2a37;
+      stroke-width: 1;
+    }
+
+    .map-road {
+      stroke: #2b3947;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .map-road-main {
+      stroke: #34465a;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .map-road-label {
+      fill: #4a5b6d;
+      font-family: 'IBM Plex Sans', sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    .map-vignette {
+      fill: url(#mapVignette);
+    }
+
     .map-grid-line {
       stroke: rgba(255, 255, 255, 0.08);
       stroke-width: 1;
@@ -266,19 +302,31 @@
 
     .map-geofence {
       stroke: #00a896;
-      stroke-width: 2;
-      fill: none;
-      stroke-dasharray: 4,4;
+      stroke-width: 1.5;
+      fill: rgba(0, 168, 150, 0.06);
+      stroke-dasharray: 3,4;
     }
 
     .map-pin-incident {
       fill: #ff4444;
-      filter: drop-shadow(0 0 4px rgba(255, 68, 68, 0.6));
+      filter: drop-shadow(0 0 5px rgba(255, 68, 68, 0.7));
+    }
+
+    .map-pin-incident-ring {
+      fill: none;
+      stroke: rgba(255, 68, 68, 0.35);
+      stroke-width: 1.5;
     }
 
     .map-pin-unit {
       fill: #00a896;
-      filter: drop-shadow(0 0 3px rgba(0, 168, 150, 0.5));
+      filter: drop-shadow(0 0 3px rgba(0, 168, 150, 0.6));
+    }
+
+    .map-pin-unit-outline {
+      fill: none;
+      stroke: #0f1720;
+      stroke-width: 1.5;
     }
 
     .map-crosshair {
@@ -770,73 +818,124 @@ const incidents = [
   }
 ];
 
-function renderMap(mapId, incident) {
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+// Deterministic pseudo-random generator so the same "seed" always draws the same fake streets
+function seededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function () {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// Draws a stylised dark basemap — blocks, roads, a park, a water edge, and a vignette —
+// entirely fabricated (no real geodata), just enough texture to read as "a place" behind the pins.
+function drawMapBasemap(svg, w, h, seed) {
+  const rand = seededRandom(seed);
+  const defs = svgEl('defs', {});
+  const vignette = svgEl('radialGradient', { id: `vg-${seed}`, cx: '50%', cy: '45%', r: '75%' });
+  vignette.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#000', 'stop-opacity': '0' }));
+  vignette.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#000', 'stop-opacity': '0.45' }));
+  defs.appendChild(vignette);
+  svg.appendChild(defs);
+
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: w, height: h, fill: '#0f1720' }));
+
+  // Water edge along one side, position varies by seed
+  const waterSide = Math.floor(rand() * 4);
+  const waterPts = {
+    0: `0,0 ${w * 0.28},0 ${w * 0.14},${h} 0,${h}`,
+    1: `${w},0 ${w},${h} ${w * 0.78},${h} ${w * 0.9},0`,
+    2: `0,0 ${w},0 ${w},${h * 0.16} 0,${h * 0.3}`,
+    3: `0,${h} ${w},${h} ${w},${h * 0.82} 0,${h * 0.7}`
+  }[waterSide];
+  svg.appendChild(svgEl('polygon', { points: waterPts, class: 'map-water' }));
+
+  // Park blob, roughly opposite the water
+  const parkCx = w * (0.6 + rand() * 0.25 - (waterSide === 1 ? 0.35 : 0));
+  const parkCy = h * (0.65 + rand() * 0.2);
+  svg.appendChild(svgEl('ellipse', {
+    cx: parkCx, cy: parkCy, rx: w * 0.13, ry: h * 0.16, class: 'map-park'
+  }));
+
+  // Main avenues — a handful of long through-roads
+  const mainRoads = 3;
+  for (let i = 0; i < mainRoads; i++) {
+    const horizontal = i % 2 === 0;
+    const pos = (i + 1) / (mainRoads + 1);
+    if (horizontal) {
+      svg.appendChild(svgEl('line', {
+        x1: 0, y1: h * pos + (rand() - 0.5) * 10, x2: w, y2: h * pos + (rand() - 0.5) * 10,
+        class: 'map-road-main', 'stroke-width': 2.5
+      }));
+    } else {
+      svg.appendChild(svgEl('line', {
+        x1: w * pos + (rand() - 0.5) * 10, y1: 0, x2: w * pos + (rand() - 0.5) * 10, y2: h,
+        class: 'map-road-main', 'stroke-width': 2.5
+      }));
+    }
+  }
+
+  // Side streets — a denser grid, gently jittered so it doesn't look mechanical
+  const cols = Math.round(w / 34);
+  const rows = Math.round(h / 30);
+  for (let c = 1; c < cols; c++) {
+    const x = (w / cols) * c + (rand() - 0.5) * 6;
+    svg.appendChild(svgEl('line', { x1: x, y1: 0, x2: x, y2: h, class: 'map-road', 'stroke-width': 1 }));
+  }
+  for (let r = 1; r < rows; r++) {
+    const y = (h / rows) * r + (rand() - 0.5) * 6;
+    svg.appendChild(svgEl('line', { x1: 0, y1: y, x2: w, y2: y, class: 'map-road', 'stroke-width': 1 }));
+  }
+
+  // A few building blocks dropped into random grid cells for texture
+  const blockCount = Math.round((w * h) / 3800);
+  for (let i = 0; i < blockCount; i++) {
+    const bw = 10 + rand() * 14;
+    const bh = 8 + rand() * 12;
+    const bx = rand() * (w - bw);
+    const by = rand() * (h - bh);
+    svg.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: 1.5, class: 'map-block' }));
+  }
+
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: w, height: h, fill: `url(#vg-${seed})` }));
+}
+
+function drawGeofencePin(svg, cx, cy, isFocused) {
+  if (isFocused) {
+    svg.appendChild(svgEl('circle', { cx, cy, r: 50, class: 'map-geofence' }));
+    svg.appendChild(svgEl('line', { x1: cx - 6, y1: cy, x2: cx + 6, y2: cy, class: 'map-crosshair' }));
+    svg.appendChild(svgEl('line', { x1: cx, y1: cy - 6, x2: cx, y2: cy + 6, class: 'map-crosshair' }));
+  }
+  svg.appendChild(svgEl('circle', { cx, cy, r: 9, class: 'map-pin-incident-ring' }));
+  svg.appendChild(svgEl('polygon', {
+    points: `${cx},${cy - 8} ${cx - 6},${cy + 4} ${cx + 6},${cy + 4}`,
+    class: 'map-pin-incident'
+  }));
+}
+
+function drawUnitPin(svg, cx, cy) {
+  svg.appendChild(svgEl('circle', { cx, cy, r: 5.5, class: 'map-pin-unit-outline' }));
+  svg.appendChild(svgEl('circle', { cx, cy, r: 4, class: 'map-pin-unit' }));
+}
+
+function renderMap(mapId, incident, seed) {
   const container = document.getElementById(mapId);
   if (!container) return;
 
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 280 140');
-
-  // Grid background
-  for (let i = 0; i < 280; i += 20) {
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', i);
-    line.setAttribute('y1', 0);
-    line.setAttribute('x2', i);
-    line.setAttribute('y2', 140);
-    line.setAttribute('class', 'map-grid-line');
-    svg.appendChild(line);
-  }
-  for (let i = 0; i < 140; i += 20) {
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', 0);
-    line.setAttribute('y1', i);
-    line.setAttribute('x2', 280);
-    line.setAttribute('y2', i);
-    line.setAttribute('class', 'map-grid-line');
-    svg.appendChild(line);
-  }
-
-  // Geofence circle (2km radius)
-  const geofence = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  geofence.setAttribute('cx', incident.incidentX);
-  geofence.setAttribute('cy', incident.incidentY);
-  geofence.setAttribute('r', 50);
-  geofence.setAttribute('class', 'map-geofence');
-  svg.appendChild(geofence);
-
-  // Center crosshair
-  const h1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  h1.setAttribute('x1', incident.incidentX - 6);
-  h1.setAttribute('y1', incident.incidentY);
-  h1.setAttribute('x2', incident.incidentX + 6);
-  h1.setAttribute('y2', incident.incidentY);
-  h1.setAttribute('class', 'map-crosshair');
-  svg.appendChild(h1);
-
-  const v1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  v1.setAttribute('x1', incident.incidentX);
-  v1.setAttribute('y1', incident.incidentY - 6);
-  v1.setAttribute('x2', incident.incidentX);
-  v1.setAttribute('y2', incident.incidentY + 6);
-  v1.setAttribute('class', 'map-crosshair');
-  svg.appendChild(v1);
-
-  // Unit pins (circles)
-  incident.unitPositions.forEach((pos, idx) => {
-    const unit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    unit.setAttribute('cx', pos[0]);
-    unit.setAttribute('cy', pos[1]);
-    unit.setAttribute('r', 5);
-    unit.setAttribute('class', 'map-pin-unit');
-    svg.appendChild(unit);
-  });
-
-  // Incident pin (red triangle pointing up)
-  const triangle = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-  triangle.setAttribute('points', `${incident.incidentX},${incident.incidentY - 8} ${incident.incidentX - 6},${incident.incidentY + 4} ${incident.incidentX + 6},${incident.incidentY + 4}`);
-  triangle.setAttribute('class', 'map-pin-incident');
-  svg.appendChild(triangle);
+  const w = 280, h = 140;
+  const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}` });
+  drawMapBasemap(svg, w, h, seed);
+  drawGeofencePin(svg, incident.incidentX, incident.incidentY, true);
+  incident.unitPositions.forEach((pos) => drawUnitPin(svg, pos[0], pos[1]));
 
   container.appendChild(svg);
 }
@@ -845,54 +944,15 @@ function renderFullMap() {
   const container = document.getElementById('full-map');
   if (!container) return;
 
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 360 400');
+  const w = 360, h = 400;
+  const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}` });
+  drawMapBasemap(svg, w, h, 99);
 
-  // Grid background
-  for (let i = 0; i < 360; i += 20) {
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', i);
-    line.setAttribute('y1', 0);
-    line.setAttribute('x2', i);
-    line.setAttribute('y2', 400);
-    line.setAttribute('class', 'map-grid-line');
-    svg.appendChild(line);
-  }
-  for (let i = 0; i < 400; i += 20) {
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', 0);
-    line.setAttribute('y1', i);
-    line.setAttribute('x2', 360);
-    line.setAttribute('y2', i);
-    line.setAttribute('class', 'map-grid-line');
-    svg.appendChild(line);
-  }
-
-  // All incidents and units
   incidents.forEach((incident) => {
-    // Geofence
-    const geofence = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    geofence.setAttribute('cx', incident.incidentX * 1.2);
-    geofence.setAttribute('cy', incident.incidentY + 80);
-    geofence.setAttribute('r', 50);
-    geofence.setAttribute('class', 'map-geofence');
-    svg.appendChild(geofence);
-
-    // Units
-    incident.unitPositions.forEach((pos) => {
-      const unit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      unit.setAttribute('cx', pos[0] * 1.2);
-      unit.setAttribute('cy', pos[1] + 80);
-      unit.setAttribute('r', 5);
-      unit.setAttribute('class', 'map-pin-unit');
-      svg.appendChild(unit);
-    });
-
-    // Incident
-    const triangle = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-    triangle.setAttribute('points', `${incident.incidentX * 1.2},${incident.incidentY + 80 - 8} ${incident.incidentX * 1.2 - 6},${incident.incidentY + 80 + 4} ${incident.incidentX * 1.2 + 6},${incident.incidentY + 80 + 4}`);
-    triangle.setAttribute('class', 'map-pin-incident');
-    svg.appendChild(triangle);
+    const cx = incident.incidentX * 1.2;
+    const cy = incident.incidentY + 80;
+    incident.unitPositions.forEach((pos) => drawUnitPin(svg, pos[0] * 1.2, pos[1] + 80));
+    drawGeofencePin(svg, cx, cy, incident.status === 'ACTIVE');
   });
 
   container.appendChild(svg);
@@ -901,7 +961,7 @@ function renderFullMap() {
 // Render maps on load
 document.addEventListener('DOMContentLoaded', () => {
   incidents.forEach((incident, idx) => {
-    renderMap(`map-${idx}`, incident);
+    renderMap(`map-${idx}`, incident, idx * 37 + 5);
   });
   renderFullMap();
 });
