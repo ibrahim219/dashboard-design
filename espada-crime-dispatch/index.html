@@ -345,6 +345,8 @@ a{ color: var(--blade-lt); }
   display: flex; flex-direction: column;
   overflow: hidden;
 }
+/* Selected-incident detail is pinned under the scrolling queue. */
+.detail{ flex: none; border-top: 1px solid var(--line-2); background: var(--surface-2); }
 
 .ph{
   height: 34px; flex: none; display: flex; align-items: center; gap: 8px;
@@ -958,10 +960,10 @@ tr:last-child td{ border-bottom: 0; }
   </div>
   <div class="sec-rule"></div>
   <p class="sec-intro">
-    This is the screen that kills the swivel-chair gap. The alert feed, the tracking map and
-    the client's site record are three columns of <strong>one</strong> window, and the
-    proximity engine's answer sits directly under the map — so the dispatcher never looks
-    away from the incident to find the van.
+    This is the screen that kills the swivel-chair gap. The map is the workspace, taking the
+    whole left side; the incident queue and the selected client's site record sit in one rail
+    beside it. The proximity engine's answer sits directly under the map, so
+    <strong>the dispatcher never looks away from the incident to find the van.</strong>
   </p>
 
   <div class="frame-wrap">
@@ -1123,83 +1125,110 @@ tr:last-child td{ border-bottom: 0; }
             </div>
           </div>
 
-          <!-- RIGHT PANEL — incident + proximity -->
+          <!-- RIGHT PANEL — queue on top, selected incident below -->
           <div class="col col-c">
 
-            <div class="blk">
-              <div class="inc-id">
-                <b class="num">INC-2026-0883</b>
-                <span class="pill red">Code Red</span>
-              </div>
-              <div class="inc-title">Armed intrusion</div>
-              <dl class="kv">
-                <dt>Raised</dt><dd class="num">22:40:18 · 47 s ago</dd>
-                <dt>Source</dt><dd>Panic button — <b>gate house 1</b></dd>
-                <dt>Coordinates</dt><dd class="num">6.6018°N, 3.3515°E</dd>
-                <dt>SLA</dt><dd><b>8 min</b> response · 7:13 remaining</dd>
-              </dl>
-            </div>
-
-            <div class="blk">
-              <div class="blk-h">
-                <h5>Client site record<span class="cal">4</span></h5>
-                <div class="sp" style="flex:1"></div>
-                <span class="pill grey">Premium 24/7</span>
-              </div>
-              <dl class="kv">
-                <dt>Site</dt><dd><b>Zenith Terrace Estate</b><br>Plot 14 Sowemimo St, Ikeja GRA</dd>
-                <dt>Contact</dt><dd><b>Mrs A. Okonjo</b> · Estate manager<br><span class="num">+234 803 •• •• 41</span></dd>
-                <dt>Access</dt><dd>Gate code held by ALPHA-07. Isaac John is one-way after 21:00.</dd>
-                <dt>Risk</dt><dd><b>3 prior attempts</b> in 90 days · 2 guards posted</dd>
-              </dl>
-            </div>
-
-            <div class="blk nlp">
-              <div class="blk-h">
-                <h5>Live voice log<span class="cal">5</span></h5>
-                <div class="sp" style="flex:1"></div>
-                <span class="pill green"><i class="dot"></i>Transcribing</span>
-              </div>
-
-              <div class="wave">
-                <i style="height:40%;animation-delay:0s"></i><i style="height:70%;animation-delay:.08s"></i>
-                <i style="height:100%;animation-delay:.16s"></i><i style="height:55%;animation-delay:.24s"></i>
-                <i style="height:85%;animation-delay:.32s"></i><i style="height:30%;animation-delay:.4s"></i>
-                <i style="height:65%;animation-delay:.48s"></i><i style="height:95%;animation-delay:.56s"></i>
-                <i style="height:45%;animation-delay:.64s"></i><i style="height:75%;animation-delay:.72s"></i>
-                <i style="height:35%;animation-delay:.8s"></i><i style="height:60%;animation-delay:.88s"></i>
-                <i style="height:88%;animation-delay:.96s"></i><i style="height:50%;animation-delay:1.04s"></i>
-                <i style="height:25%;animation-delay:1.12s"></i>
-              </div>
-
-              <div class="line">
-                <time>22:40:52</time>
-                <p><b>Control:</b> Alpha-07, confirm you are clear of Allen Avenue.</p>
-              </div>
-              <div class="line">
-                <time>22:41:01</time>
-                <p><b>Alpha-07:</b> Control, we are clear. Two men over the rear wall, one appears armed.</p>
-              </div>
-              <div class="line live">
-                <time>22:41:06</time>
-                <p><b>Control:</b> Copy. Code Red, armed robbery at Ikeja GRA, dispatching</p>
-              </div>
-
-              <div class="ents">
-                <span class="ent"><s>threat</s> <b>Code Red</b></span>
-                <span class="ent"><s>type</s> <b>Armed robbery</b></span>
-                <span class="ent"><s>location</s> <b>Ikeja GRA</b></span>
-                <span class="ent"><s>unit</s> <b>Alpha-07</b></span>
+            <div class="ph">
+              <h4>Incident queue<span class="cal">1</span></h4>
+              <div class="sp"></div>
+              <div class="chips">
+                <span class="chip on">All 8</span>
+                <span class="chip">Red 2</span>
               </div>
             </div>
 
-            <div class="blk">
-              <div class="blk-h"><h5>Audit timeline</h5></div>
-              <div class="tl">
-                <div class="now"><time>22:41:07</time>Awaiting dispatch decision</div>
-                <div><time>22:40:22</time>Proximity match returned 3 units</div>
-                <div><time>22:40:19</time>Incident created · queued Code Red</div>
-                <div><time>22:40:18</time>Panic button · gate house 1</div>
+            <div class="queue">
+
+              <div class="inc red on">
+                <div class="inc-top">
+                  <span class="pill red">Code Red</span>
+                  <span class="el">00:47</span>
+                </div>
+                <div class="inc-top" style="margin-bottom:3px"><span class="t">Armed intrusion</span></div>
+                <div class="site">Zenith Terrace Estate</div>
+                <div class="inc-bot"><span class="src">Panic button</span><span class="pill red">Unassigned</span></div>
+              </div>
+
+              <div class="inc red">
+                <div class="inc-top">
+                  <span class="pill red">Code Red</span>
+                  <span class="el">03:12</span>
+                </div>
+                <div class="inc-top" style="margin-bottom:3px"><span class="t">Vehicle hijack</span></div>
+                <div class="site">Fleet asset LG-482-KJA</div>
+                <div class="inc-bot"><span class="src">Geofence</span><span class="pill blue"><i class="dot"></i>Alpha-04 en route</span></div>
+              </div>
+
+              <div class="inc amber">
+                <div class="inc-top">
+                  <span class="pill amber">Code Amber</span>
+                  <span class="el">06:33</span>
+                </div>
+                <div class="inc-top" style="margin-bottom:3px"><span class="t">Perimeter breach</span></div>
+                <div class="site">Alausa Business Park</div>
+                <div class="inc-bot"><span class="src">IoT alarm</span><span class="pill blue"><i class="dot"></i>Bravo-11 on scene</span></div>
+              </div>
+
+              <div class="inc amber">
+                <div class="inc-top">
+                  <span class="pill amber">Code Amber</span>
+                  <span class="el">11:05</span>
+                </div>
+                <div class="inc-top" style="margin-bottom:3px"><span class="t">Suspicious loitering</span></div>
+                <div class="site">Opebi Retail Hub</div>
+                <div class="inc-bot"><span class="src">CCTV analytics</span><span class="pill amber">Unassigned</span></div>
+              </div>
+
+              <div class="inc green">
+                <div class="inc-top">
+                  <span class="pill green">Code Green</span>
+                  <span class="el">14:20</span>
+                </div>
+                <div class="inc-top" style="margin-bottom:3px"><span class="t">Escort request</span></div>
+                <div class="site">Allen Avenue Branch</div>
+                <div class="inc-bot"><span class="src">Phone call</span><span class="pill blue"><i class="dot"></i>Delta-02 assigned</span></div>
+              </div>
+
+              <div class="inc green">
+                <div class="inc-top">
+                  <span class="pill green">Code Green</span>
+                  <span class="el">28:41</span>
+                </div>
+                <div class="inc-top" style="margin-bottom:3px"><span class="t">Welfare check</span></div>
+                <div class="site">Ojota Depot</div>
+                <div class="inc-bot"><span class="src">Missed check-in</span><span class="pill blue"><i class="dot"></i>Echo-09 assigned</span></div>
+              </div>
+
+              <div class="inc amber">
+                <div class="inc-top">
+                  <span class="pill amber">Code Amber</span>
+                  <span class="el">34:07</span>
+                </div>
+                <div class="inc-top" style="margin-bottom:3px"><span class="t">Panel tamper</span></div>
+                <div class="site">Ikeja City Mall</div>
+                <div class="inc-bot"><span class="src">IoT alarm</span><span class="pill grey">Monitoring</span></div>
+              </div>
+
+            </div>
+
+            <div class="detail">
+              <div class="blk" style="border-bottom:0">
+                <div class="blk-h">
+                  <h5>Selected incident<span class="cal">4</span></h5>
+                  <div class="sp" style="flex:1"></div>
+                  <span class="pill grey">Premium 24/7</span>
+                </div>
+                <div class="inc-id">
+                  <b class="num">INC-2026-0883</b>
+                  <span class="pill red">Code Red</span>
+                </div>
+                <div class="inc-title">Armed intrusion</div>
+                <dl class="kv">
+                  <dt>Site</dt><dd><b>Zenith Terrace Estate</b><br>Plot 14 Sowemimo St, Ikeja GRA</dd>
+                  <dt>Contact</dt><dd><b>Mrs A. Okonjo</b><br><span class="num">+234 803 •• •• 41</span></dd>
+                  <dt>Access</dt><dd>Gate code held by ALPHA-07. Isaac John one-way after 21:00.</dd>
+                  <dt>SLA</dt><dd><b>8 min</b> · 7:13 remaining</dd>
+                </dl>
               </div>
             </div>
           </div>
@@ -1212,10 +1241,9 @@ tr:last-child td{ border-bottom: 0; }
 
   <div class="notes">
     <div class="note"><b>1</b><p><strong>One queue, sorted by consequence</strong>Every channel — panic button, IoT alarm, geofence, CCTV analytics, phone call — lands in the same list. The severity blade and the running timer do the triage; the source chip tells the operator how much to trust it.</p></div>
-    <div class="note"><b>2</b><p><strong>The map is a column, not a window</strong>Selecting an incident recentres the map and draws the vectors to the suggested units. Nothing the dispatcher needs is behind another application.</p></div>
+    <div class="note"><b>2</b><p><strong>The map is the workspace</strong>It takes the whole left side, not a corner. Selecting an incident recentres it and draws the vectors to the suggested units — nothing the dispatcher needs sits behind another application.</p></div>
     <div class="note"><b>3</b><p><strong>The engine's answer, not its data</strong>Three ranked units with road distance, ETA, crew and one reason each. Rank 1 is pre-selected but never auto-dispatched — the operator still decides, in one click.</p></div>
-    <div class="note"><b>4</b><p><strong>Client record where the call happens</strong>Gate codes, the one-way street after 21:00, prior attempts. This is what the operator currently reads off a second system or remembers.</p></div>
-    <div class="note"><b>5</b><p><strong>Radio traffic writes itself down</strong>The voice log transcribes as it happens and lifts the four fields the incident record needs. The operator corrects; they don't type.</p></div>
+    <div class="note"><b>4</b><p><strong>Client record pinned under the queue</strong>Gate codes, the one-way street after 21:00, the site contact. This is what the operator currently reads off a second system or remembers, kept in view for whichever incident is selected.</p></div>
   </div>
 </section>
 
