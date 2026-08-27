@@ -247,13 +247,43 @@
     .incident-map {
       width: 100%;
       height: 140px;
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      font-size: 40px;
+      background: #0a3a2a;
       border-bottom: 1px solid var(--divider);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .incident-map svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .map-grid-line {
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 1;
+    }
+
+    .map-geofence {
+      stroke: #00a896;
+      stroke-width: 2;
+      fill: none;
+      stroke-dasharray: 4,4;
+    }
+
+    .map-pin-incident {
+      fill: #ff4444;
+      filter: drop-shadow(0 0 4px rgba(255, 68, 68, 0.6));
+    }
+
+    .map-pin-unit {
+      fill: #00a896;
+      filter: drop-shadow(0 0 3px rgba(0, 168, 150, 0.5));
+    }
+
+    .map-crosshair {
+      stroke: rgba(255, 255, 255, 0.4);
+      stroke-width: 1;
     }
 
     .incident-footer {
@@ -556,7 +586,7 @@
           </div>
           <div class="incident-location">Lekki Phase 1 Security Post</div>
         </div>
-        <div class="incident-map">🗺️</div>
+        <div class="incident-map" id="map-0"></div>
         <div style="padding: 10px 12px;">
           <div style="display: flex; gap: 12px; margin-bottom: 10px; font-size: 11px;">
             <div class="incident-detail-item">
@@ -597,7 +627,7 @@
           </div>
           <div class="incident-location">VI Security Gate 3</div>
         </div>
-        <div class="incident-map">🗺️</div>
+        <div class="incident-map" id="map-1"></div>
         <div style="padding: 10px 12px;">
           <div style="display: flex; gap: 12px; margin-bottom: 10px; font-size: 11px;">
             <div class="incident-detail-item">
@@ -631,7 +661,7 @@
           </div>
           <div class="incident-location">Ikoyi Estate Access Road</div>
         </div>
-        <div class="incident-map">🗺️</div>
+        <div class="incident-map" id="map-2"></div>
         <div style="padding: 10px 12px;">
           <div style="display: flex; gap: 12px; margin-bottom: 10px; font-size: 11px;">
             <div class="incident-detail-item">
@@ -703,7 +733,10 @@ const incidents = [
     statusClass: 'status-active',
     distance: '0.8 km',
     units: ['Unit Alpha', 'Unit Bravo', 'Unit Charlie'],
-    details: 'Motion detected at main gate. All units in range.'
+    details: 'Motion detected at main gate. All units in range.',
+    incidentX: 140,
+    incidentY: 100,
+    unitPositions: [[120, 80], [160, 90], [140, 120]]
   },
   {
     ref: 'INS-2026-08-27-0041',
@@ -715,7 +748,10 @@ const incidents = [
     statusClass: 'status-assigned',
     distance: '2.3 km',
     units: ['Team Delta'],
-    details: 'Assigned to Team Delta. ETA 6 minutes.'
+    details: 'Assigned to Team Delta. ETA 6 minutes.',
+    incidentX: 100,
+    incidentY: 70,
+    unitPositions: [[130, 100]]
   },
   {
     ref: 'INS-2026-08-27-0040',
@@ -727,9 +763,148 @@ const incidents = [
     statusClass: 'status-pending',
     distance: '1.2 km',
     units: ['Unit Sierra', 'Unit Tango', 'Unit Uniform'],
-    details: 'Debris fire. 3 units within response distance.'
+    details: 'Debris fire. 3 units within response distance.',
+    incidentX: 160,
+    incidentY: 110,
+    unitPositions: [[140, 80], [170, 110], [150, 140]]
   }
 ];
+
+function renderMap(mapId, incident) {
+  const container = document.getElementById(mapId);
+  if (!container) return;
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 280 140');
+
+  // Grid background
+  for (let i = 0; i < 280; i += 20) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', i);
+    line.setAttribute('y1', 0);
+    line.setAttribute('x2', i);
+    line.setAttribute('y2', 140);
+    line.setAttribute('class', 'map-grid-line');
+    svg.appendChild(line);
+  }
+  for (let i = 0; i < 140; i += 20) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', 0);
+    line.setAttribute('y1', i);
+    line.setAttribute('x2', 280);
+    line.setAttribute('y2', i);
+    line.setAttribute('class', 'map-grid-line');
+    svg.appendChild(line);
+  }
+
+  // Geofence circle (2km radius)
+  const geofence = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  geofence.setAttribute('cx', incident.incidentX);
+  geofence.setAttribute('cy', incident.incidentY);
+  geofence.setAttribute('r', 50);
+  geofence.setAttribute('class', 'map-geofence');
+  svg.appendChild(geofence);
+
+  // Center crosshair
+  const h1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  h1.setAttribute('x1', incident.incidentX - 6);
+  h1.setAttribute('y1', incident.incidentY);
+  h1.setAttribute('x2', incident.incidentX + 6);
+  h1.setAttribute('y2', incident.incidentY);
+  h1.setAttribute('class', 'map-crosshair');
+  svg.appendChild(h1);
+
+  const v1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  v1.setAttribute('x1', incident.incidentX);
+  v1.setAttribute('y1', incident.incidentY - 6);
+  v1.setAttribute('x2', incident.incidentX);
+  v1.setAttribute('y2', incident.incidentY + 6);
+  v1.setAttribute('class', 'map-crosshair');
+  svg.appendChild(v1);
+
+  // Unit pins (circles)
+  incident.unitPositions.forEach((pos, idx) => {
+    const unit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    unit.setAttribute('cx', pos[0]);
+    unit.setAttribute('cy', pos[1]);
+    unit.setAttribute('r', 5);
+    unit.setAttribute('class', 'map-pin-unit');
+    svg.appendChild(unit);
+  });
+
+  // Incident pin (red triangle pointing up)
+  const triangle = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  triangle.setAttribute('points', `${incident.incidentX},${incident.incidentY - 8} ${incident.incidentX - 6},${incident.incidentY + 4} ${incident.incidentX + 6},${incident.incidentY + 4}`);
+  triangle.setAttribute('class', 'map-pin-incident');
+  svg.appendChild(triangle);
+
+  container.appendChild(svg);
+}
+
+function renderFullMap() {
+  const container = document.getElementById('full-map');
+  if (!container) return;
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 360 400');
+
+  // Grid background
+  for (let i = 0; i < 360; i += 20) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', i);
+    line.setAttribute('y1', 0);
+    line.setAttribute('x2', i);
+    line.setAttribute('y2', 400);
+    line.setAttribute('class', 'map-grid-line');
+    svg.appendChild(line);
+  }
+  for (let i = 0; i < 400; i += 20) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', 0);
+    line.setAttribute('y1', i);
+    line.setAttribute('x2', 360);
+    line.setAttribute('y2', i);
+    line.setAttribute('class', 'map-grid-line');
+    svg.appendChild(line);
+  }
+
+  // All incidents and units
+  incidents.forEach((incident) => {
+    // Geofence
+    const geofence = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    geofence.setAttribute('cx', incident.incidentX * 1.2);
+    geofence.setAttribute('cy', incident.incidentY + 80);
+    geofence.setAttribute('r', 50);
+    geofence.setAttribute('class', 'map-geofence');
+    svg.appendChild(geofence);
+
+    // Units
+    incident.unitPositions.forEach((pos) => {
+      const unit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      unit.setAttribute('cx', pos[0] * 1.2);
+      unit.setAttribute('cy', pos[1] + 80);
+      unit.setAttribute('r', 5);
+      unit.setAttribute('class', 'map-pin-unit');
+      svg.appendChild(unit);
+    });
+
+    // Incident
+    const triangle = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    triangle.setAttribute('points', `${incident.incidentX * 1.2},${incident.incidentY + 80 - 8} ${incident.incidentX * 1.2 - 6},${incident.incidentY + 80 + 4} ${incident.incidentX * 1.2 + 6},${incident.incidentY + 80 + 4}`);
+    triangle.setAttribute('class', 'map-pin-incident');
+    svg.appendChild(triangle);
+  });
+
+  container.appendChild(svg);
+}
+
+// Render maps on load
+document.addEventListener('DOMContentLoaded', () => {
+  incidents.forEach((incident, idx) => {
+    renderMap(`map-${idx}`, incident);
+  });
+  renderFullMap();
+});
 
 function showDetail(index) {
   const incident = incidents[index];
@@ -809,7 +984,7 @@ function goToPage(page) {
     </div>
 
     <div class="page-body">
-      <div class="map-placeholder">🗺️ Live incident map</div>
+      <div class="map-placeholder" id="full-map" style="height: 400px;"></div>
 
       <div class="section">
         <div class="section-title">Active Units (3)</div>
