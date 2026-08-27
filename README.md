@@ -5,17 +5,20 @@
 
 ---
 
-## 📱 View the Mockup
+## 🎨 View the Mockup
 
-**Live interactive mockup:**  
-→ **[View Full Design](https://ibrahim219.github.io/dashboard-design/espada-crime-dispatch/index.html)**
+**Live preview (GitHub Pages deploying — give it 2 min):**  
+→ https://ibrahim219.github.io/dashboard-design/espada-crime-dispatch/index.html
 
-Or explore directly in this repo:  
-- [`espada-crime-dispatch/index.html`](espada-crime-dispatch/index.html) — Complete five-screen dossier
+**View source on GitHub:**  
+→ [`espada-crime-dispatch/index.html`](espada-crime-dispatch/index.html)
+
+**Quick view (raw HTML):**
+→ https://raw.githubusercontent.com/ibrahim219/dashboard-design/main/espada-crime-dispatch/index.html
 
 ---
 
-## 🎨 What's Inside
+## 🎯 What's Inside
 
 Five screens covering the complete dispatch workflow:
 
@@ -30,73 +33,76 @@ Five screens covering the complete dispatch workflow:
 
 ---
 
-## 🛠️ How to Edit
+## ✏️ How to Edit
 
-### Option 1: Edit in GitHub
-1. Go to [`espada-crime-dispatch/index.html`](espada-crime-dispatch/index.html)
-2. Click the **pencil icon** (Edit this file)
-3. Make changes to the HTML/CSS
-4. Commit with a clear message
+### Option 1: Edit Directly on GitHub (Easiest)
+1. Open [`espada-crime-dispatch/index.html`](espada-crime-dispatch/index.html)
+2. Click the **pencil icon** (top right, "Edit this file")
+3. Make your changes to the HTML/CSS
+4. Scroll down → **Commit changes** → add a message → **Commit**
 
-### Option 2: Clone & Edit Locally
+### Option 2: Clone & Work Locally
 ```bash
 git clone https://github.com/ibrahim219/dashboard-design
 cd dashboard-design/espada-crime-dispatch
 
-# Open in your browser
+# Open in browser to preview
 open index.html
 
-# Edit in your editor, then push
+# Edit in your favorite editor, then:
 git add index.html
-git commit -m "Description of changes"
+git commit -m "Your description"
 git push
 ```
 
-### Option 3: Use an IDE
-- **VS Code** → "Open with Code" on the file
-- **GitHub Codespaces** → Click Code → Codespaces tab
-- **Glitch** → Import this repo for live preview
+### Option 3: Online Editors
+- **GitHub Codespaces** → Click Code → Codespaces tab (free for personal repos)
+- **Glitch** → Import this repo for instant live preview + edit
+- **GitPod** → Open in browser with `https://gitpod.io/#github.com/ibrahim219/dashboard-design`
 
 ---
 
-## 💡 Design Rules
+## 🎨 Design Rules
 
-Two core rules guide every screen:
+Two core principles guide every screen:
 
 1. **Colour is reserved for state**  
-   The oxblood brand accent never appears on an incident, so red/amber/green/blue mean exactly one operational thing each.
+   The oxblood brand accent (#A32E3E) never appears on an incident. When something turns red/amber/green/blue, it means exactly one operational thing.
 
 2. **Mono type = machine-captured, sans = human-entered**  
-   A dispatcher can tell at a glance which values a person could have typed.
+   IBM Plex Mono shows GPS coordinates, timestamps, IDs (system data).  
+   IBM Plex Sans shows everything a human wrote (descriptions, notes).
 
 ---
 
-## 📊 Dashboard at a Glance
+## 📊 Dashboard Overview
 
-**Left side:** Full-width GPS map with incident pins, unit positions, and geofence boundaries  
-**Right side:** Incident summary + proximity engine (top 3 closest units ranked by distance/ETA)
+- **Left:** Full-width GPS map with incident pins, patrol units, geofence boundaries
+- **Right:** Incident summary + Proximity Engine (top 3 closest units ranked by distance & ETA)
+- **Bottom:** Pre-filled Dispatch button → modal with MFA gate
 
 ---
 
 ## 🚀 Next Steps
 
-- **Wednesday site visit** → Gather real layout notes from Halogen's current screens
-- **Refine dashboard** → Update mockup to match their actual operator workflow
-- **Prepare presentation** → Screenshot screens into final deck
+- **Wednesday site visit** → Gather layout notes from Halogen's current screens  
+- **Refine based on feedback** → Update dashboard to match their real workflow
+- **Final presentation** → Screenshot into INS 204 slide deck
 
 ---
 
-## 👥 Contributing
+## 🤝 Contributing
 
-This is a live design — all contributors welcome to:
-- Suggest layout improvements
-- Refine mockups
-- Add annotations
-- Report issues
+All team members welcome to:
+- Edit screens directly on GitHub
+- Suggest improvements via issues
+- Refine layouts before the presentation
+- Add annotations or notes
 
-Open an issue or pull request with your changes.
+Just click the pencil icon and commit your changes.
 
 ---
 
 **Status:** Ready for INS 204 presentation  
+**Live:** https://ibrahim219.github.io/dashboard-design/  
 **Last updated:** August 27, 2026
